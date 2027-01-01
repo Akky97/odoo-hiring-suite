@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Not noupdate: this stage belongs to the module, so uninstalling takes it
+        away again and the pipeline returns to exactly what Odoo shipped. The
+        post-install hook slots it into the middle of the existing columns.
+    -->
+    <record id="stage_assessment" model="hr.recruitment.stage">
+        <field name="name">Assessment</field>
+        <field name="sequence">2</field>
+        <field name="is_assessment_stage" eval="True"/>
+        <field name="requirements">The candidate sits the position's question paper. Passing
+            moves them on; failing refuses the application.</field>
+        <field name="legend_normal">Not started</field>
+        <field name="legend_blocked">Needs marking</field>
+        <field name="legend_done">Passed</field>
+    </record>
+
+    <record id="refuse_reason_assessment" model="hr.applicant.refuse.reason">
+        <field name="name">Did not pass the assessment</field>
+    </record>
+
+</odoo>

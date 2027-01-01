@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        The job position form, as two screens instead of eight notebook tabs.
+
+        Odoo spreads one decision across four groups and buries the description,
+        responsibilities, benefits, rounds and steps in separate tabs, so setting
+        a position up means hunting through the whole notebook. Here the first
+        screen settles what the role is, and the second holds everything you
+        write about it — the same shape as the question paper.
+
+        Fields are moved rather than redeclared: `position="move"` keeps each
+        field's own definition and widget, so the groups other modules xpath into
+        still exist and their additions keep landing correctly. Redeclaring would
+        mean copying core's widgets and quietly diverging from them on upgrade.
+    -->
+    <record id="view_hr_job_form_layout" model="ir.ui.view">
+        <field name="name">hr.job.form.layout</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+
+            <!-- ============ the two screens ============ -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="form_step" invisible="1"/>
+
+                <div name="etp_step_details" invisible="form_step != 'details'">
+                    <group name="etp_details_cols"/>
+                    <group string="Expected Skills" name="job_skills_row" col="1"/>
+
+                </div>
+
+                <div name="etp_step_process" invisible="form_step != 'process'">
+                    <separator string="Summary"/>
+                    <p class="text-muted mb-1">What the role is, in the candidate's words.</p>
+                    <div name="etp_summary"/>
+
+                    <separator string="Responsibilities"/>
+                    <p class="text-muted mb-1">What this person owns, day to day.</p>
+                    <div name="etp_responsibilities"/>
+
+                    <separator string="Benefits"/>
+                    <p class="text-muted mb-1">What the company offers in return.</p>
+                    <div name="etp_benefits"/>
+
+                    <separator string="Interview Rounds"/>
+                    <p class="text-muted mb-1">
+                        Rounds run in order. Each can have its own type, mode, length and panel —
+                        the scheduler offers only the interviewers named here.
+                    </p>
+                    <div name="etp_interview_rounds"/>
+
+                    <separator string="Selection Process"/>
+                    <div name="etp_selection_process"/>
+                </div>
+            </xpath>
+
+            <!--
+                Step controls at the foot of the form, where you arrive having
+                filled the screen in, rather than in the header where you would
+                have to go back up to press Next.
+            -->
+            <xpath expr="//sheet" position="inside">
+                <div class="d-flex justify-content-between align-items-center
+                            border-top pt-3 mt-4" name="etp_step_nav">
+                    <div>
+                        <button name="action_step_details" type="object"
+                                string="Back" icon="fa-arrow-left"
+                                class="btn btn-secondary"
+                                invisible="form_step != 'process'"/>
+                    </div>
+                    <div class="text-muted small">
+                        <span invisible="form_step != 'details'">
+                            Step 1 of 2 — the role itself
+                        </span>
+                        <span invisible="form_step != 'process'">
+                            Step 2 of 2 — description and process
+                        </span>
+                    </div>
+                    <div>
+                        <button name="action_step_process" type="object"
+                                string="Next" class="btn btn-primary"
+                                invisible="form_step != 'details'"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- ============ screen one: move the groups in ============ -->
+            <xpath expr="//group[@name='etp_details_cols']" position="inside">
+                <xpath expr="//page[@name='recruitment_page']//group[@name='job']"
+                       position="move"/>
+                <xpath expr="//page[@name='recruitment_page']//group[@name='hiring_process']"
+                       position="move"/>
+            </xpath>
+
+            <xpath expr="//group[@name='job']" position="attributes">
+                <attribute name="string">Position</attribute>
+            </xpath>
+            <xpath expr="//group[@name='hiring_process']" position="attributes">
+                <attribute name="string">Approval &amp; Compensation</attribute>
+            </xpath>
+
+            <xpath expr="//group[@name='job']" position="inside">
+                <xpath expr="//group[@name='contract']/field[@name='contract_type_id']"
+                       position="move"/>
+
+                <!--
+                    Job Location, Expected Degree and Expected Skills are
+                    re-declared rather than moved. Core wraps each of them in
+                    markup built for a different layout — the location in an
+                    o_row div with a floating "Remote" span, the target in
+                    another o_row, the skills in a half-column tag box — and
+                    moving that markup carries the misalignment with it. The
+                    originals stay where they are, inside groups this view
+                    hides, so nothing is declared twice on screen.
+                -->
+                <field name="address_id" string="Job Location"
+                       context="{'show_address': 1}"
+                       placeholder="Remote"
+                       options="{'always_reload': True}"/>
+                <field name="no_of_recruitment" string="Target"/>
+                <field name="expected_degree" string="Expected Degree"
+                       options="{'no_create': True}"/>
+            </xpath>
+
+            <!-- Skills get the full width: in half a column the tag widget wraps
+                 into an unreadable block, which is most of what made this screen
+                 feel cluttered. -->
+            <xpath expr="//group[@name='job_skills_row']" position="inside">
+                <field name="current_job_skill_ids" nolabel="1"
+                       widget="many2one_tags_skills"
+                       context="{'default_job_id': id}"
+                       placeholder="Add the skills this role expects">
+                    <list>
+                        <!-- The widget needs these to redraw a tag as it is
+                             edited; they are never columns on screen. -->
+                        <field name="skill_id"/>
+                        <field name="skill_level_id"/>
+                        <field name="display_name"/>
+                        <field name="color"/>
+                    </list>
+                </field>
+            </xpath>
+
+            <!-- ============ screen two: move the writing in ============ -->
+            <xpath expr="//div[@name='etp_summary']" position="inside">
+                <xpath expr="//page[@name='job_description_page']/field[@name='description']"
+                       position="move"/>
+            </xpath>
+
+            <xpath expr="//div[@name='etp_responsibilities']" position="inside">
+                <xpath expr="//page[@name='responsibilities_page']/field[@name='responsibilities']"
+                       position="move"/>
+            </xpath>
+
+            <xpath expr="//div[@name='etp_benefits']" position="inside">
+                <xpath expr="//page[@name='benefits_page']/field[@name='benefits']"
+                       position="move"/>
+            </xpath>
+
+            <xpath expr="//div[@name='etp_interview_rounds']" position="inside">
+                <xpath expr="//page[@name='interview_rounds_page']/field[@name='interview_round_ids']"
+                       position="move"/>
+            </xpath>
+
+            <xpath expr="//div[@name='etp_selection_process']" position="inside">
+                <xpath expr="//div[@name='etp_steps_help']" position="move"/>
+                <xpath expr="//div[@name='etp_steps_toolbar']" position="move"/>
+                <xpath expr="//page[@name='selection_process_page']/field[@name='selection_stage_ids']"
+                       position="move"/>
+            </xpath>
+
+            <!-- ============ out of the way ============ -->
+
+            <!-- Core's location block: a label and an o_row div holding the
+                 field and a "Remote" span. Both go, or an orphan label is left. -->
+            <xpath expr="//group[@name='job']/label[@for='address_id']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@class='o_row'][field[@name='address_id']]"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Core's target block, replaced by a plain field above. -->
+            <xpath expr="//div[@name='recruitment_target']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- The application alias: how applications arrive by email. Setup,
+                 not something read while writing a job description. The label is
+                 a sibling of the div holding the fields, so both must go or an
+                 orphan label is left behind. -->
+            <xpath expr="//label[@for='alias_name']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='alias_name']/.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- The assessment paper is not typed in: before approval there is
+                 nothing to attach one to, and after it the header button creates
+                 the paper and links it back on its own. -->
+            <xpath expr="//group[@name='hiring_process']/field[@name='assessment_template_id']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- ============ the notebook has nothing left ============ -->
+            <xpath expr="//notebook" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

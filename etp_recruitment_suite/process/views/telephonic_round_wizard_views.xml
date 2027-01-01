@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_telephonic_round_wizard_form" model="ir.ui.view">
+        <field name="name">etp.telephonic.round.wizard.form</field>
+        <field name="model">etp.telephonic.round.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Telephonic Round">
+                <div class="oe_title mb-3">
+                    <h2>
+                        <field name="partner_name" readonly="1" class="oe_inline"/>
+                        <small class="text-muted"> — <field name="job_id" readonly="1" class="oe_inline"/></small>
+                    </h2>
+                </div>
+
+                <div class="alert alert-warning" role="status" invisible="not above_budget">
+                    The expected CTC is above the top of this position's budgeted range
+                    (<field name="salary_range" readonly="1" class="oe_inline"/>).
+                </div>
+
+                <group>
+                    <group string="The Call">
+                        <field name="call_date"/>
+                        <field name="current_location"/>
+                        <field name="willing_to_relocate"/>
+                        <field name="notice_period_days"/>
+                    </group>
+                    <group string="Experience">
+                        <field name="years_experience"/>
+                        <field name="relevant_experience"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Compensation">
+                        <field name="currency_id" groups="base.group_multi_currency"/>
+                        <field name="current_ctc"/>
+                        <field name="expected_ctc"/>
+                        <field name="salary_range" readonly="1"/>
+                        <field name="above_budget" invisible="1"/>
+                    </group>
+                    <group string="Next Step">
+                        <field name="candidate_email" readonly="1"/>
+                        <field name="next_step_summary" readonly="1"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Call Notes" name="notes">
+                        <field name="notes" nolabel="1"
+                               placeholder="What you asked, what they said, and your read on it. Required to fail."/>
+                    </page>
+                    <page string="Other Details" name="other">
+                        <field name="other_details" nolabel="1"
+                               placeholder="Anything else worth recording — availability, references, visa status."/>
+                    </page>
+                </notebook>
+
+                <footer>
+                    <button name="action_pass" type="object" string="Pass" class="btn-primary"/>
+                    <button name="action_fail" type="object" string="Fail" class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

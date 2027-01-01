@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_res_config_settings_interview" model="ir.ui.view">
+        <field name="name">res.config.settings.interview</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_recruitment.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='recruitment_process_div']" position="after">
+
+                <block title="Interviews" name="interview_settings">
+                    <setting id="interview_stage_setting" string="Interview Stage"
+                             help="The pipeline column whose candidates the scheduler offers. Changing this moves the flag; no stage is deleted.">
+                        <div class="content-group mt-2">
+                            <div class="row">
+                                <label for="interview_stage_id" class="col-lg-6 o_light_label"/>
+                                <field name="interview_stage_id" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="interview_advance_setting" string="Advance on Pass"
+                             help="Move the candidate to the next recruitment stage when a round is passed.">
+                        <field name="interview_auto_advance"/>
+                    </setting>
+                    <setting id="interview_refuse_setting" string="Refuse on Fail"
+                             help="Refuse the application when a round is failed — with a reason, archived, and reversible.">
+                        <field name="interview_auto_refuse"/>
+                        <div class="content-group mt-2" invisible="not interview_auto_refuse">
+                            <div class="row">
+                                <label for="interview_refuse_reason_id" class="col-lg-6 o_light_label"/>
+                                <field name="interview_refuse_reason_id"
+                                       options="{'no_create_edit': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+
+                <block title="Google Meet" name="interview_google_meet"
+                       groups="base.group_system">
+                    <setting id="google_meet_status" string="Connection"
+                             help="A refresh token is what makes the connection durable — an access token on its own works until it expires and then cannot be renewed.">
+                        <div class="content-group mt-2">
+                            <div class="row">
+                                <label for="google_meet_connection_state" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_connection_state" readonly="1"
+                                       widget="badge"
+                                       decoration-success="google_meet_connection_state == 'connected'"
+                                       decoration-warning="google_meet_connection_state == 'token_only'"
+                                       decoration-danger="google_meet_connection_state == 'disconnected'"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="google_meet_tokens" string="Tokens"
+                             help="Paste tokens minted elsewhere, or leave these to the authorisation flow below. When the access token expires, the refresh token renews it and these values update themselves.">
+                        <div class="content-group mt-2">
+                            <div class="row mb-1">
+                                <label for="google_meet_access_token" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_access_token" password="True"/>
+                            </div>
+                            <div class="row mb-1">
+                                <label for="google_meet_refresh_token" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_refresh_token" password="True"/>
+                            </div>
+                            <div class="row mb-1">
+                                <label for="google_meet_access_token_expiry" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_access_token_expiry"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="google_meet_creds" string="OAuth Client"
+                             help="Create an OAuth 2.0 client in the Google Cloud console and add this server's redirect URI to it. Accept the consent screen — skipping it returns a token with nothing to renew it with.">
+                        <div class="content-group mt-2">
+                            <div class="row mb-1">
+                                <label for="google_meet_client_id" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_client_id"/>
+                            </div>
+                            <div class="row mb-1">
+                                <label for="google_meet_client_secret" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_client_secret" password="True"/>
+                            </div>
+                            <div class="row mb-1">
+                                <label for="google_meet_redirect_uri" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_redirect_uri"
+                                       placeholder="https://your-odoo/google_meet/callback"/>
+                            </div>
+                            <div class="row mb-1">
+                                <label for="google_meet_authorization_code" class="col-lg-5 o_light_label"/>
+                                <field name="google_meet_authorization_code"
+                                       placeholder="Paste the code from the redirect URL"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="action_google_meet_authorize" type="object"
+                                        string="1. Authorise with Google" class="btn btn-primary btn-sm"/>
+                                <button name="action_google_meet_exchange_code" type="object"
+                                        string="2. Exchange Code" class="btn btn-secondary btn-sm"
+                                        invisible="not google_meet_authorization_code"/>
+                                <button name="action_google_meet_refresh_token" type="object"
+                                        string="Refresh Token" class="btn btn-secondary btn-sm"
+                                        invisible="not google_meet_refresh_token"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

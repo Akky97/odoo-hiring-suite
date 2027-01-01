@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_job_form_ai" model="ir.ui.view">
+        <field name="name">hr.job.form.ai</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="before">
+                <field name="ai_enabled" invisible="1"/>
+            </xpath>
+
+            <!--
+                Inside the hiring-process group, not a notebook page of its own.
+
+                etp_recruitment_process rebuilds this form as two steps: it moves
+                the content of each page into a step pane and then hides the whole
+                notebook. A page added here would be correct, render nowhere, and
+                give no clue why. This group is moved rather than hidden, so the
+                field survives that layout and still shows on a stock form where
+                the layout is not installed. It also puts the prompt beside the
+                question paper, which is the other AI-adjacent thing set per job.
+            -->
+            <xpath expr="//page[@name='recruitment_page']//group[@name='hiring_process']"
+                   position="inside">
+                <label for="ai_resume_prompt" invisible="not ai_enabled"/>
+                <div colspan="2" invisible="not ai_enabled">
+                    <field name="ai_resume_prompt" nolabel="1" widget="text"
+                           placeholder="What matters in a CV for this role. e.g. Weight hands-on ownership of payment or ledger systems above years served. Treat framework familiarity as table stakes. Ignore certifications."/>
+                    <span class="text-muted small">
+                        The global prompt in Settings already says how to score a CV and what
+                        to return. Write only what is specific to this position — both are
+                        sent together when a resume is analysed.
+                    </span>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

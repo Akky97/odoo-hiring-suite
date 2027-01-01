@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_applicant_form_interview" model="ir.ui.view">
+        <field name="name">hr.applicant.form.interview</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_interviews" type="object"
+                        class="oe_stat_button" icon="fa-comments-o"
+                        invisible="interview_count == 0"
+                        groups="hr_recruitment.group_hr_recruitment_user">
+                    <field name="interview_count" widget="statinfo" string="Interviews"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <button name="action_schedule_interview" type="object"
+                        string="Schedule Interview" class="btn-secondary"
+                        groups="hr_recruitment.group_hr_recruitment_user"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="before">
+                <div class="alert alert-info d-flex align-items-center gap-2 py-2"
+                     role="status" invisible="not next_interview_date">
+                    <i class="fa fa-calendar"/>
+                    <span>Next interview on
+                        <field name="next_interview_date" readonly="1" class="oe_inline"/>.
+                    </span>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

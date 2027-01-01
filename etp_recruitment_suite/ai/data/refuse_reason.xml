@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate: a company that renames this keeps its wording on upgrade. -->
+    <data noupdate="1">
+        <record id="refuse_reason_resume" model="hr.applicant.refuse.reason">
+            <field name="name">Resume did not meet the screening bar</field>
+        </record>
+    </data>
+</odoo>

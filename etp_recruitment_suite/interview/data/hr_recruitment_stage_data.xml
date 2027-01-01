@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Owned by the module, so uninstalling takes it away and the pipeline
+        returns to what Odoo shipped. The post-install hook slots it in.
+    -->
+    <record id="stage_interview" model="hr.recruitment.stage">
+        <field name="name">Interview</field>
+        <field name="sequence">3</field>
+        <field name="is_interview_stage" eval="True"/>
+        <field name="requirements">The candidate sits one or more interview rounds. Passing the
+            last round moves them on; failing refuses the application.</field>
+        <field name="legend_normal">To schedule</field>
+        <field name="legend_blocked">Awaiting feedback</field>
+        <field name="legend_done">Passed</field>
+    </record>
+
+    <record id="refuse_reason_interview" model="hr.applicant.refuse.reason">
+        <field name="name">Did not pass the interview</field>
+    </record>
+
+</odoo>

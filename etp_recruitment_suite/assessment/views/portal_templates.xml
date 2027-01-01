@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A standalone document rather than web.frontend_layout: that layout needs
+        website context this module has no business depending on, and a
+        candidate sitting a timed test is better off without a site header,
+        cookie bar and navigation to wander into. Odoo's frontend assets are
+        pulled in directly so the Bootstrap classes below still resolve.
+    -->
+    <template id="portal_assessment_layout" name="Assessment Layout">&lt;!DOCTYPE html&gt;
+        <html t-att-lang="(lang or 'en_US').replace('_', '-')">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <title t-out="page_title or 'Assessment'"/>
+                <t t-call-assets="web.assets_frontend" t-js="false"/>
+                <style>
+                    body { background: #f6f6f7; }
+                    .o_assessment_wrap { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+                </style>
+            </head>
+            <body>
+                <div class="o_assessment_wrap">
+                    <t t-out="0"/>
+                </div>
+            </body>
+        </html>
+    </template>
+
+    <template id="portal_assessment_unavailable" name="Assessment Unavailable">
+        <t t-call="etp_recruitment_suite.portal_assessment_layout">
+            <div class="card">
+                <div class="card-body">
+                    <t t-if="reason == 'expired'">
+                        <h2 class="card-title">This link has expired</h2>
+                        <p class="text-muted">
+                            Assessment links are only valid for a limited time. Reply to the email
+                            you received and we will send you a fresh one.
+                        </p>
+                    </t>
+                    <t t-elif="reason == 'submitted'">
+                        <h2 class="card-title">Already submitted</h2>
+                        <p class="text-muted">
+                            Your answers were received. There is nothing more to do — we will be
+                            in touch once they have been reviewed.
+                        </p>
+                    </t>
+                    <t t-else="">
+                        <h2 class="card-title">We could not find this assessment</h2>
+                        <p class="text-muted">
+                            Check that you opened the most recent link we sent you. If it still
+                            does not work, reply to that email and we will look into it.
+                        </p>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_assessment_intro" name="Assessment Instructions">
+        <t t-call="etp_recruitment_suite.portal_assessment_layout">
+            <h1 t-out="template.name"/>
+            <p class="lead text-muted">
+                <t t-out="assessment.applicant_id.job_id.name"/>
+            </p>
+
+            <div class="row g-3 my-4">
+                <div class="col-sm-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="small text-muted text-uppercase">Questions</div>
+                        <div class="fs-4" t-out="len(assessment.answer_ids)"/>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="small text-muted text-uppercase">Total marks</div>
+                        <div class="fs-4" t-out="assessment.total_marks"/>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="small text-muted text-uppercase">Time allowed</div>
+                        <div class="fs-4">
+                            <t t-if="template.duration_minutes">
+                                <t t-out="template.duration_minutes"/> min
+                            </t>
+                            <t t-else="">No limit</t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="template.description" class="mb-4">
+                <h5>Instructions</h5>
+                <div t-out="template.description"/>
+            </div>
+
+            <div class="alert alert-info" role="status">
+                The clock starts when you press Begin, and your answers are submitted once —
+                so read the instructions first and set aside the full time.
+            </div>
+
+            <form t-attf-action="/assessment/#{token}/start" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="btn btn-primary btn-lg">Begin assessment</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="portal_assessment_questions" name="Assessment Questions">
+        <t t-call="etp_recruitment_suite.portal_assessment_layout">
+            <h1 t-out="assessment.template_id.name"/>
+            <p t-if="assessment.deadline" class="text-muted">
+                Finish by <t t-out="assessment.deadline"/>.
+            </p>
+
+            <form t-attf-action="/assessment/#{token}/submit" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                <t t-foreach="answers" t-as="answer">
+                    <div class="card my-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div class="fw-semibold" t-out="answer.prompt"/>
+                                <span class="badge text-bg-secondary flex-shrink-0">
+                                    <t t-out="answer.marks"/> marks
+                                </span>
+                            </div>
+
+                            <t t-if="answer.question_type == 'multiple_choice'">
+                                <p class="small text-muted mt-2 mb-1">Select all that apply.</p>
+                                <t t-foreach="answer.question_id.option_ids" t-as="option">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               t-attf-name="q#{answer.id}"
+                                               t-att-value="option.id"
+                                               t-attf-id="opt#{option.id}"/>
+                                        <label class="form-check-label" t-attf-for="opt#{option.id}"
+                                               t-out="option.name"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-elif="answer.is_objective">
+                                <t t-foreach="answer.question_id.option_ids" t-as="option">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio"
+                                               t-attf-name="q#{answer.id}"
+                                               t-att-value="option.id"
+                                               t-attf-id="opt#{option.id}"/>
+                                        <label class="form-check-label" t-attf-for="opt#{option.id}"
+                                               t-out="option.name"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <textarea class="form-control mt-2"
+                                          t-attf-name="q#{answer.id}"
+                                          t-att-rows="8 if answer.question_type in ('long_answer', 'coding') else 3"
+                                          placeholder="Your answer"/>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <div class="alert alert-warning" role="status">
+                    Check your answers before submitting — the link closes once you do.
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Submit answers</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="portal_assessment_done" name="Assessment Submitted">
+        <t t-call="etp_recruitment_suite.portal_assessment_layout">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <h2 class="card-title">Thank you — your answers are in</h2>
+                    <p class="text-muted mb-0">
+                        We will review them and be in touch about the next step.
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

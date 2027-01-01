@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Talent Pool, switched off.
+
+        Odoo ships no setting for this feature and puts no `groups` attribute on
+        any of its buttons or fields, so there is nothing to revoke — the only
+        way to take it out of the UI without Studio is to hide the elements by
+        inheritance, which is what this does. Everything here is reversible:
+        uninstalling this module restores the feature untouched, and no data is
+        deleted, so pools created earlier are still there if it is turned back on.
+    -->
+
+    <!-- Form: the "Add to Pool" button, the Talent Pools stat button, and the
+         pool tags on the applicant. -->
+    <record id="view_hr_applicant_form_no_talent_pool" model="ir.ui.view">
+        <field name="name">hr.applicant.form.no.talent.pool</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_talent_pool_add_applicants" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+            <button name="action_talent_pool_stat_button" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+            <field name="talent_pool_ids" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- List: the batch "Add to Pool" action and the pool column. -->
+    <record id="view_hr_applicant_list_no_talent_pool" model="ir.ui.view">
+        <field name="name">hr.applicant.list.no.talent.pool</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.crm_case_tree_view_job"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_talent_pool_add_applicants']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search: the Talents filter and the pool grouping. -->
+    <record id="view_hr_applicant_search_no_talent_pool" model="ir.ui.view">
+        <field name="name">hr.applicant.search.no.talent.pool</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_search_bis"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='talents']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='talent_pool']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Menus. These two could equally be switched off by hand in developer
+         mode under Technical → Menu Items; doing it here keeps the change with
+         the module so a fresh install behaves the same way. -->
+    <record id="hr_recruitment.menu_hr_talent_pools" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

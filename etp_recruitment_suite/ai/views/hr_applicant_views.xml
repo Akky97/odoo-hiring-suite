@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_applicant_form_ai" model="ir.ui.view">
+        <field name="name">hr.applicant.form.ai</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Gating fields. Every AI control below hangs off ai_enabled, so
+                 a workspace with no key has no buttons to press rather than
+                 buttons that only produce an error. -->
+            <xpath expr="//sheet" position="before">
+                <field name="ai_enabled" invisible="1"/>
+                <field name="ai_resume_ready" invisible="1"/>
+                <field name="ai_resume_candidate_name" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <button name="action_ai_screen_resume" type="object"
+                        string="Analyse Resume" icon="fa-magic"
+                        class="btn-secondary"
+                        invisible="not ai_enabled"
+                        groups="hr_recruitment.group_hr_recruitment_user"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Resume Screening" name="ai_resume"
+                      invisible="not ai_enabled"
+                      groups="hr_recruitment.group_hr_recruitment_user">
+
+                    <!-- The uploader belongs on this page: telling someone to
+                         attach a CV and then giving them nowhere to do it sends
+                         them hunting through the chatter. These are the
+                         application's own attachments, so a CV added here shows
+                         up there too. -->
+                    <group string="Documents">
+                        <field name="attachment_ids" nolabel="1" colspan="2"
+                               widget="many2many_binary"
+                               string="Upload a CV"
+                               options="{'accepted_file_extensions': '.pdf,.txt,.md,.docx'}"/>
+                    </group>
+
+                    <div class="alert alert-info" role="status"
+                         invisible="ai_resume_screened_on or not ai_resume_ready">
+                        <b><field name="ai_resume_candidate_name" readonly="1" nolabel="1"
+                                  class="oe_inline"/></b>
+                        will be read. Press <b>Analyse Resume</b> to score it against this
+                        position.
+                    </div>
+                    <div class="alert alert-warning" role="status"
+                         invisible="ai_resume_ready">
+                        Upload the CV above — PDF, text or Word. A scanned CV is an image
+                        and cannot be read.
+                    </div>
+
+                    <group invisible="not ai_resume_screened_on">
+                        <group string="Result">
+                            <label for="ai_resume_score"/>
+                            <div class="o_row">
+                                <field name="ai_resume_score" nolabel="1" readonly="1"
+                                       class="oe_inline"/>
+                                <span class="mx-1">/ 100</span>
+                                <field name="ai_resume_verdict" nolabel="1" readonly="1"
+                                       widget="badge"
+                                       decoration-success="ai_resume_verdict == 'pass'"
+                                       decoration-danger="ai_resume_verdict == 'fail'"/>
+                            </div>
+                            <field name="ai_resume_file_name" readonly="1"/>
+                            <field name="ai_resume_screened_on" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group invisible="not ai_resume_screened_on">
+                        <field name="ai_resume_summary" readonly="1" nolabel="1"
+                               placeholder="Summary"/>
+                    </group>
+                    <group invisible="not ai_resume_screened_on">
+                        <group string="Strengths">
+                            <field name="ai_resume_strengths" readonly="1" nolabel="1"/>
+                        </group>
+                        <group string="Gaps">
+                            <field name="ai_resume_gaps" readonly="1" nolabel="1"/>
+                        </group>
+                    </group>
+
+                    <div class="text-muted" invisible="not ai_resume_screened_on">
+                        A screening is advice, not a decision. Re-run it after attaching a
+                        newer CV; the result above is replaced, and every run is recorded
+                        in the chatter.
+                    </div>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_hr_applicant_tree_ai" model="ir.ui.view">
+        <field name="name">hr.applicant.list.ai</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.crm_case_tree_view_job"/>
+        <field name="arch" type="xml">
+            <field name="stage_id" position="before">
+                <field name="ai_resume_score" optional="hide" string="Resume"/>
+                <field name="ai_resume_verdict" optional="hide" widget="badge"
+                       decoration-success="ai_resume_verdict == 'pass'"
+                       decoration-danger="ai_resume_verdict == 'fail'"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

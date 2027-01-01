@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Re-seat the shared columns in step order, on every update.
+
+        The assessment and interview engines each claim a sequence that slots
+        their column into Odoo's own pipeline — correct when either is installed
+        on its own. With the selection process on top the order is different,
+        and because those sequences live in the engines' data files they are
+        reasserted every time those modules are upgraded. post_init_hook only
+        runs on install, so it cannot correct that; a <function> call in a data
+        file runs on every update, which is exactly what is needed here.
+    -->
+    <function model="hr.job.selection.stage" name="seat_shared_columns"/>
+
+</odoo>

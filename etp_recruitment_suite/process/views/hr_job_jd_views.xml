@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        The position form, laid out as the work actually runs: agree the role
+        and its commercials, get it signed off, then set up the process.
+        Everything below the approval bar is grouped by the question it answers
+        rather than by which module added the field.
+    -->
+    <record id="view_hr_job_form_jd" model="ir.ui.view">
+        <field name="name">hr.job.form.jd</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_jd_submit" type="object" string="Submit for Approval"
+                            class="btn-primary" invisible="jd_state not in ('draft', 'rejected')"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+                    <button name="action_jd_approve" type="object" string="Approve JD"
+                            class="btn-primary" invisible="jd_state != 'to_approve'"/>
+                    <button name="action_jd_reject" type="object" string="Reject"
+                            invisible="jd_state != 'to_approve'"/>
+                    <button name="action_jd_reset" type="object" string="Back to Draft"
+                            invisible="jd_state in ('draft', 'to_approve')"
+                            groups="hr_recruitment.group_hr_recruitment_manager"/>
+                    <!--
+                        Publishing comes after approval, never before: the
+                        website toggle on its own would happily put a draft
+                        position in front of candidates.
+                    -->
+                    <button name="action_jd_publish" type="object"
+                            string="Publish" class="btn-primary" icon="fa-globe"
+                            invisible="jd_state != 'approved' or is_published"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+                    <button name="action_jd_unpublish" type="object"
+                            string="Unpublish" icon="fa-eye-slash"
+                            invisible="not is_published"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+
+                    <!--
+                        Two states, one action. Before a paper exists the button
+                        offers to write one — and only once the JD is agreed,
+                        since a paper for a position still being argued over is
+                        work thrown away. Once a paper is attached the same
+                        action opens it, so the label stops offering to create
+                        something that already exists.
+                    -->
+                    <button name="action_open_assessment_paper" type="object"
+                            string="Create Assessment Paper" class="btn-primary"
+                            icon="fa-plus"
+                            invisible="jd_state != 'approved' or assessment_template_id"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+                    <button name="action_open_assessment_paper" type="object"
+                            string="View Assessment Paper"
+                            icon="fa-file-text-o"
+                            invisible="not assessment_template_id"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+                    <field name="jd_state" widget="statusbar"
+                           statusbar_visible="draft,to_approve,approved"/>
+                </header>
+            </xpath>
+
+            <!-- Status banners: say what is blocked and what unblocks it. -->
+            <xpath expr="//sheet" position="inside">
+                <field name="jd_is_approved" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="status" invisible="jd_state != 'rejected'">
+                    <strong>Returned for changes.</strong>
+                    <field name="jd_reject_reason" readonly="1" class="oe_inline"/>
+                </div>
+                <field name="is_published" invisible="1"/>
+                <div class="alert alert-success d-flex align-items-center gap-2 py-2"
+                     role="status" invisible="not is_published">
+                    <i class="fa fa-globe"/>
+                    <span>Live on the careers site — candidates can apply.</span>
+                </div>
+                <div class="alert alert-info" role="status" invisible="jd_state != 'draft'">
+                    Agree the description, salary range and budget, then send it to the JD approver.
+                    The question paper and interview rounds unlock once it is approved.
+                </div>
+                <div class="alert alert-secondary" role="status" invisible="jd_state != 'to_approve'">
+                    Waiting on <field name="jd_approver_id" readonly="1" class="oe_inline"/>
+                    to approve the job description.
+                </div>
+            </xpath>
+
+            <!--
+                JD approver sits with the recruiter and the interviewers, in the
+                Hiring Process group: that is where someone setting a position up
+                is already looking, and the approver is part of the same decision.
+                An earlier version put it in a group of its own at sheet level,
+                where it was next to an empty group and effectively invisible.
+            -->
+            <xpath expr="//page[@name='recruitment_page']//group[@name='hiring_process']"
+                   position="inside">
+                <field name="jd_approver_id" widget="many2one_avatar_user"
+                       readonly="jd_state in ('to_approve', 'approved')"
+                       options="{'no_create': True}"/>
+                <field name="jd_reject_reason" invisible="jd_state != 'to_approve'"
+                       placeholder="Required to reject — goes back to whoever wrote the JD."/>
+                <!-- Who did what and when, as one line rather than four labelled
+                     rows: it is history, read occasionally, not a form to fill. -->
+                <label for="jd_approved_by_id" string="Approved"
+                       invisible="jd_state != 'approved'"/>
+                <div invisible="jd_state != 'approved'">
+                    <field name="jd_approved_by_id" readonly="1" class="oe_inline"/>
+                    <span class="mx-1">on</span>
+                    <field name="jd_approved_on" readonly="1" class="oe_inline"/>
+                </div>
+                <label for="jd_submitted_by_id" string="Submitted"
+                       invisible="jd_state == 'draft' or not jd_submitted_by_id"/>
+                <div invisible="jd_state == 'draft' or not jd_submitted_by_id">
+                    <field name="jd_submitted_by_id" readonly="1" class="oe_inline"/>
+                    <span class="mx-1">on</span>
+                    <field name="jd_submitted_on" readonly="1" class="oe_inline"/>
+                </div>
+            </xpath>
+
+            <!-- Pay sits with the person who signs it off: the salary range and
+                 the budget are the two things the JD approver is actually
+                 approving, so they belong in the same group as the approver. -->
+            <xpath expr="//page[@name='recruitment_page']//group[@name='hiring_process']"
+                   position="inside">
+                <field name="currency_id" groups="base.group_multi_currency"/>
+                <label for="salary_min" string="Salary Range"/>
+                <div class="o_row">
+                    <field name="salary_min" nolabel="1"/>
+                    <span class="mx-1">to</span>
+                    <field name="salary_max" nolabel="1"/>
+                </div>
+                <field name="recruitment_budget"/>
+            </xpath>
+
+            <!-- The description, split so each part has room to breathe. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Responsibilities" name="responsibilities_page">
+                    <field name="responsibilities" nolabel="1"
+                           placeholder="What this person owns, day to day."
+                           readonly="jd_state == 'approved'"/>
+                </page>
+                <page string="Benefits" name="benefits_page">
+                    <field name="benefits" nolabel="1"
+                           placeholder="What the company offers in return."
+                           readonly="jd_state == 'approved'"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_hr_job_list_jd" model="ir.ui.view">
+        <field name="name">hr.job.list.jd</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="jd_state" widget="badge"
+                       decoration-success="jd_state == 'approved'"
+                       decoration-warning="jd_state == 'to_approve'"
+                       decoration-danger="jd_state == 'rejected'"/>
+                <!-- salary_range is a computed display string, so the list
+                     column could be read but never typed into. The two fields
+                     behind it are editable, and inline editing works on them. -->
+                <field name="salary_min" optional="show"/>
+                <field name="salary_max" optional="show"/>
+                <field name="salary_range" optional="hide"/>
+                <field name="jd_approver_id" widget="many2one_avatar_user" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!--
+        The kanban's quick-create dialog only asks for a name, so a position
+        created there starts with no approver and the Submit button has nothing
+        to aim at. Asking here means the common path sets it once, up front.
+    -->
+    <record id="view_hr_job_simple_form_jd" model="ir.ui.view">
+        <field name="name">hr.job.simple.form.jd</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_job_simple_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="jd_approver_id" widget="many2one_avatar_user"
+                       options="{'no_create': True}"
+                       placeholder="Who signs off this job description"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

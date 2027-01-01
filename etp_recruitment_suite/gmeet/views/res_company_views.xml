@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_google_meet" model="ir.ui.view">
+        <field name="name">res.company.form.google.meet</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Google Meet" name="google_meet" groups="base.group_system">
+                    <div class="alert alert-info" role="status">
+                        Create an OAuth 2.0 client in the Google Cloud console, add this server's
+                        redirect URI to it, then authorise. Accept the consent screen — skipping it
+                        returns an access token with nothing to renew it with.
+                    </div>
+                    <group>
+                        <group string="OAuth Client">
+                            <field name="google_meet_client_id"/>
+                            <field name="google_meet_client_secret" password="True"/>
+                            <field name="google_meet_redirect_uri"
+                                   placeholder="https://your-odoo/google_meet/callback"/>
+                        </group>
+                        <group string="Connection">
+                            <field name="google_meet_access_token_expiry" readonly="1"/>
+                            <field name="google_meet_refresh_token" readonly="1" password="True"/>
+                        </group>
+                    </group>
+                    <group string="Authorise">
+                        <field name="google_meet_authorization_code"
+                               placeholder="Paste the code from the redirect URL"/>
+                    </group>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button name="action_google_meet_authorize" type="object"
+                                string="1. Authorise with Google" class="btn btn-primary"/>
+                        <button name="action_google_meet_exchange_code" type="object"
+                                string="2. Exchange Code for Token" class="btn btn-secondary"
+                                invisible="not google_meet_authorization_code"/>
+                        <button name="action_google_meet_refresh_token" type="object"
+                                string="Refresh Token" class="btn btn-secondary"
+                                invisible="not google_meet_refresh_token"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
