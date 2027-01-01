@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The spine's list does not know about question papers; this adds the column. -->
+    <record id="view_selection_stage_list_assessment" model="ir.ui.view">
+        <field name="name">hr.job.selection.stage.list.assessment</field>
+        <field name="model">hr.job.selection.stage</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_hr_job_selection_stage_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='passing_criteria']" position="before">
+                <field name="assessment_template_id"
+                       readonly="stage_type != 'assessment'"
+                       domain="[('state', '=', 'published')]"
+                       options="{'no_create': True}"/>
+                <field name="assessment_auto_assign" widget="boolean_toggle"
+                       readonly="stage_type != 'assessment'" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_job_form_assessment_stage" model="ir.ui.view">
+        <field name="name">hr.job.form.assessment.stage</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_hr_job_form_selection_process"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='selection_stage_ids']/list/field[@name='passing_criteria']"
+                   position="before">
+                <field name="assessment_template_id"
+                       readonly="stage_type != 'assessment'"
+                       domain="[('state', '=', 'published')]"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stage_progress_form_assessment" model="ir.ui.view">
+        <field name="name">hr.applicant.stage.progress.form.assessment</field>
+        <field name="model">hr.applicant.stage.progress</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_stage_progress_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_assign_assessment" type="object" string="Assign Assessment"
+                        invisible="stage_type != 'assessment' or assessment_count > 0"/>
+                <button name="action_view_assessments" type="object" string="Assessments"
+                        invisible="assessment_count == 0"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Assessment" invisible="stage_type != 'assessment'">
+                    <field name="assessment_template_id" readonly="1"/>
+                    <field name="assessment_count" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The engine has no notion of a stage, so the link is shown from here. -->
+    <record id="view_assessment_form_stage" model="ir.ui.view">
+        <field name="name">etp.assessment.form.stage</field>
+        <field name="model">etp.assessment</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_assessment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='template_id']" position="after">
+                <field name="progress_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Calendar's "Configuration" menu held nothing of its own: it pointed at
+         the calendar itself and existed only to parent Settings and Reminders.
+         Those two move up to the Calendar root and the empty level goes away.
+
+         Written as records against calendar's own menus rather than as a
+         replacement tree, so there is one definition of each menu. A calendar
+         upgrade run on its own re-applies the stock parents; upgrade this
+         module too and they move back. -->
+
+    <record id="calendar.menu_calendar_settings" model="ir.ui.menu">
+        <field name="parent_id" ref="calendar.mail_menu_calendar"/>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Reminders was base.group_no_one, so it only appeared with developer
+         mode on. Keeping it under the app root with that group would be
+         keeping it in name only. -->
+    <record id="calendar.calendar_submenu_reminders" model="ir.ui.menu">
+        <field name="parent_id" ref="calendar.mail_menu_calendar"/>
+        <field name="sequence">50</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="calendar.calendar_menu_config" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

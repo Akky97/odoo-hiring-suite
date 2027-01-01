@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_assessment_config_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.assessment</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority">90</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Assessment" string="Assessment" name="etp_recruitment_assessment"
+                     logo="/etp_recruitment_assessment/static/description/icon.svg">
+
+                    <block title="Candidate Links" name="assessment_links">
+                        <setting id="assessment_token_hours"
+                                 string="Link Validity"
+                                 help="How long an emailed assessment link works, counted from when it is sent. A candidate who misses the window is reissued a link rather than losing the application.">
+                            <div class="content-group mt-2">
+                                <div class="row">
+                                    <label for="assessment_token_valid_hours" class="col-lg-6 o_light_label"/>
+                                    <field name="assessment_token_valid_hours"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="assessment_auto_send"
+                                 string="Email the Link Automatically"
+                                 help="Send the candidate their link as soon as they reach the assessment stage. Turn this off to send it by hand from the attempt.">
+                            <field name="assessment_auto_send_link"/>
+                        </setting>
+                    </block>
+
+                    <block title="Recruitment Pipeline" name="assessment_pipeline">
+                        <setting id="assessment_stage_setting"
+                                 string="Assessment Stage"
+                                 help="The pipeline column that assigns the question paper. Changing this moves the flag; no stage is deleted.">
+                            <div class="content-group mt-2">
+                                <div class="row">
+                                    <label for="assessment_stage_id" class="col-lg-6 o_light_label"/>
+                                    <field name="assessment_stage_id"
+                                           options="{'no_create': True}"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="assessment_advance_setting"
+                                 string="Advance on Pass"
+                                 help="Move the candidate to the next recruitment stage when they pass. Turn off if a person should make the call.">
+                            <field name="assessment_auto_advance"/>
+                        </setting>
+                        <setting id="assessment_refuse_setting"
+                                 string="Refuse on Fail"
+                                 help="Refuse the application when the candidate fails — with a reason, archived, and reversible, exactly as the Refuse button does.">
+                            <field name="assessment_auto_refuse"/>
+                            <div class="content-group mt-2" invisible="not assessment_auto_refuse">
+                                <div class="row">
+                                    <label for="assessment_refuse_reason_id" class="col-lg-6 o_light_label"/>
+                                    <field name="assessment_refuse_reason_id"
+                                           options="{'no_create_edit': True}"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_assessment_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'etp_recruitment_assessment', 'bin_size': False}</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 452" width="1040" height="452" role="img" aria-label="Resume screening pipeline: CV attached, text extracted, prompts assembled, provider called, scored JSON returned, compared against the pass mark, then optionally advance or refuse.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" text-anchor="middle">
+
+    <rect x="20" y="44" width="176" height="68" rx="10" fill="#0f766e"/>
+    <text x="108" y="73" fill="#ffffff" font-size="14" font-weight="600">CV attached</text>
+    <text x="108" y="92" fill="#e2e8f0" font-size="11.5">PDF · DOCX · TXT · MD</text>
+
+    <rect x="228" y="44" width="176" height="68" rx="10" fill="#0f766e"/>
+    <text x="316" y="73" fill="#ffffff" font-size="14" font-weight="600">Text extracted</text>
+    <text x="316" y="92" fill="#e2e8f0" font-size="11.5">first 20,000 characters</text>
+
+    <rect x="436" y="44" width="176" height="68" rx="10" fill="#0f766e"/>
+    <text x="524" y="67" fill="#ffffff" font-size="14" font-weight="600">Prompts assembled</text>
+    <text x="524" y="85" fill="#e2e8f0" font-size="11.5">global prompt + this</text>
+    <text x="524" y="99" fill="#e2e8f0" font-size="11.5">role's notes + the JD</text>
+
+    <rect x="644" y="44" width="176" height="68" rx="10" fill="#334155"/>
+    <text x="732" y="67" fill="#ffffff" font-size="14" font-weight="600">Provider called</text>
+    <text x="732" y="85" fill="#e2e8f0" font-size="11.5">Claude · GPT · Gemini</text>
+    <text x="732" y="99" fill="#e2e8f0" font-size="11.5">Grok · Qwen · compatible</text>
+
+    <rect x="852" y="44" width="176" height="68" rx="10" fill="#334155"/>
+    <text x="940" y="67" fill="#ffffff" font-size="14" font-weight="600">Scored JSON</text>
+    <text x="940" y="85" fill="#e2e8f0" font-size="11.5">score · summary</text>
+    <text x="940" y="99" fill="#e2e8f0" font-size="11.5">strengths · gaps</text>
+
+    <path d="M196 78 H224" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <path d="M404 78 H432" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <path d="M612 78 H640" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <path d="M820 78 H848" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+
+    <text x="524" y="136" fill="#64748b" font-size="11.5">the score decides — a verdict that disagrees with its own number is ignored</text>
+
+    <path d="M940 112 V168 H524 V196" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <rect x="400" y="196" width="248" height="60" rx="10" fill="#b45309"/>
+    <text x="524" y="221" fill="#ffffff" font-size="14" font-weight="600">score ≥ pass mark</text>
+    <text x="524" y="240" fill="#e2e8f0" font-size="11.5">default 60, set in Settings</text>
+
+    <path d="M470 256 L300 330" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <path d="M578 256 L748 330" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+
+    <rect x="60" y="332" width="360" height="76" rx="10" fill="#15803d"/>
+    <text x="240" y="358" fill="#ffffff" font-size="14" font-weight="600">Pass</text>
+    <text x="240" y="377" fill="#e2e8f0" font-size="11.5">clears the screening step, or moves the</text>
+    <text x="240" y="392" fill="#e2e8f0" font-size="11.5">candidate to the next recruitment stage</text>
+
+    <rect x="628" y="332" width="360" height="76" rx="10" fill="#b91c1c"/>
+    <text x="808" y="358" fill="#ffffff" font-size="14" font-weight="600">Fail</text>
+    <text x="808" y="377" fill="#e2e8f0" font-size="11.5">refuses the application with a reason —</text>
+    <text x="808" y="392" fill="#e2e8f0" font-size="11.5">archived, tracked, and reversible</text>
+
+    <text x="520" y="436" fill="#64748b" font-size="11.5">Both outcomes are OFF by default. With them off the screening is recorded and nobody is moved.</text>
+  </g>
+</svg>

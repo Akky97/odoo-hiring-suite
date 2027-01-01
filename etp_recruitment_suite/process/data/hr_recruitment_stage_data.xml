@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        The selection process as six shared pipeline columns, used by every job
+        position. Assessment and Interview are not here: their engine modules
+        ship and own those columns, and duplicating them would put two
+        "Assessment" columns side by side.
+
+        job_ids is left empty, which in Odoo means "available to all positions".
+        Whether a candidate ever reaches a column is decided by the per-position
+        step configuration, not by scoping the column itself — that is what lets
+        one position skip the telephonic round without hiding the column from
+        the position next to it.
+    -->
+
+    <record id="stage_screening" model="hr.recruitment.stage">
+        <field name="name">Application Screening</field>
+        <field name="sequence">10</field>
+        <field name="requirements">The CV is read and the basics are checked.</field>
+        <field name="legend_normal">To screen</field>
+        <field name="legend_done">Screened</field>
+    </record>
+
+    <record id="stage_telephonic" model="hr.recruitment.stage">
+        <field name="name">Telephonic Round</field>
+        <field name="sequence">20</field>
+        <field name="requirements">A screening call: experience, expectations, notice period.</field>
+        <field name="legend_normal">To call</field>
+        <field name="legend_done">Call done</field>
+    </record>
+
+
+    <record id="stage_hr_discussion" model="hr.recruitment.stage">
+        <field name="name">HR Discussion</field>
+        <field name="sequence">60</field>
+        <field name="requirements">Terms, expectations and fit, with HR.</field>
+    </record>
+
+    <record id="stage_final_approval" model="hr.recruitment.stage">
+        <field name="name">Final Approval</field>
+        <field name="sequence">70</field>
+        <field name="requirements">The hiring decision is signed off.</field>
+    </record>
+
+    <record id="stage_offer" model="hr.recruitment.stage">
+        <field name="name">Offer Letter</field>
+        <field name="sequence">80</field>
+        <field name="hired_stage" eval="True"/>
+        <field name="requirements">The offer is issued and the candidate accepts.</field>
+        <field name="legend_done">Hired</field>
+    </record>
+
+</odoo>

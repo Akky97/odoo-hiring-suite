@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Editable inline: configuring a pipeline means typing six rows, and a
+         dialog per row makes that a chore. -->
+    <record id="view_hr_job_selection_stage_list" model="ir.ui.view">
+        <field name="name">hr.job.selection.stage.list</field>
+        <field name="model">hr.job.selection.stage</field>
+        <field name="arch" type="xml">
+            <list string="Selection Stages" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="stage_type" force_save="1"/>
+                <field name="is_mandatory" widget="boolean_toggle"/>
+                <field name="poc_user_id" widget="many2one_avatar_user"/>
+                <field name="passing_criteria"/>
+                <field name="min_passing_score"
+                       column_invisible="False"
+                       readonly="passing_criteria != 'score'"/>
+                <field name="description" optional="hide"/>
+                <field name="recruitment_stage_id" optional="hide" readonly="1"/>
+                <field name="active" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hr_job_selection_stage_form" model="ir.ui.view">
+        <field name="name">hr.job.selection.stage.form</field>
+        <field name="model">hr.job.selection.stage</field>
+        <field name="arch" type="xml">
+            <form string="Selection Stage">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Round 1 — Technical"/></h1>
+                    </div>
+                    <group>
+                        <group string="Step">
+                            <field name="job_id" options="{'no_create': True}"/>
+                            <field name="stage_type" force_save="1"/>
+                            <field name="sequence"/>
+                            <field name="is_mandatory"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Outcome">
+                            <field name="poc_user_id" widget="many2one_avatar_user"/>
+                            <field name="passing_criteria"/>
+                            <field name="min_passing_score" invisible="passing_criteria != 'score'"/>
+                            <field name="recruitment_stage_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1"
+                               placeholder="What happens at this stage, and what the candidate should expect."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_job_selection_stage_search" model="ir.ui.view">
+        <field name="name">hr.job.selection.stage.search</field>
+        <field name="model">hr.job.selection.stage</field>
+        <field name="arch" type="xml">
+            <search string="Selection Stages">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="poc_user_id"/>
+                <filter name="mandatory" string="Mandatory" domain="[('is_mandatory','=',True)]"/>
+                <filter name="optional" string="Optional" domain="[('is_mandatory','=',False)]"/>
+                <separator/>
+                <filter name="assessment" string="Assessment" domain="[('stage_type','=','assessment')]"/>
+                <filter name="interview" string="Interview" domain="[('stage_type','=','interview')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+                <group>
+                    <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_type" string="Stage Type" domain="[]" context="{'group_by': 'stage_type'}"/>
+                    <filter name="group_poc" string="Responsible" domain="[]" context="{'group_by': 'poc_user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_job_selection_stage" model="ir.actions.act_window">
+        <field name="name">Selection Stages</field>
+        <field name="res_model">hr.job.selection.stage</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_job': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No selection stages configured yet</p>
+            <p>Stages are configured on each job position, in its Selection Process tab.
+               This list is the cross-position view of the same data.</p>
+        </field>
+    </record>
+
+
+
+
+</odoo>

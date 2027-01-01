@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A top-level menu of its own. Assessments are authored by people who are
+        not recruiters — a subject expert writing a question paper has no
+        business navigating the applicant pipeline to reach it.
+    -->
+    <menuitem id="menu_assessment_root" name="Assessment"
+              web_icon="etp_recruitment_assessment,static/description/icon.svg"
+              sequence="36"
+              groups="hr_recruitment.group_hr_recruitment_user,group_assessment_poc"/>
+
+    <menuitem id="menu_assessment_papers_root" name="Question Papers"
+              parent="menu_assessment_root" sequence="10"/>
+    <menuitem id="menu_assessment_template" name="Question Papers"
+              parent="menu_assessment_papers_root" action="action_assessment_template" sequence="10"/>
+    <menuitem id="menu_question_bank" name="Question Bank"
+              parent="menu_assessment_papers_root" action="action_question_bank" sequence="20"/>
+
+    <!-- One menu for etp.assessment. It opens on what is waiting to be marked —
+         the daily job — and the facets are removable, so clearing them shows
+         every attempt. Two menus for one table only hid that from the user. -->
+    <menuitem id="menu_assessment_attempts_root" name="Attempts"
+              parent="menu_assessment_root" sequence="20"/>
+    <menuitem id="menu_assessment_all" name="Attempts"
+              parent="menu_assessment_attempts_root" action="action_assessment" sequence="10"/>
+
+    <menuitem id="menu_assessment_settings" name="Settings"
+              parent="menu_assessment_root" action="action_assessment_config_settings"
+              sequence="90" groups="base.group_system"/>
+
+</odoo>

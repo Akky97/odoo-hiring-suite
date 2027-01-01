@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stage_progress_form_interview" model="ir.ui.view">
+        <field name="name">hr.applicant.stage.progress.form.interview</field>
+        <field name="model">hr.applicant.stage.progress</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_stage_progress_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_view_interviews" type="object" string="Interviews"
+                        invisible="stage_type != 'interview'"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Interview Rounds" invisible="stage_type != 'interview'">
+                    <field name="interview_count" readonly="1"/>
+                    <field name="interview_done_count" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_interview_schedule_form_stage" model="ir.ui.view">
+        <field name="name">etp.interview.schedule.form.stage</field>
+        <field name="model">etp.interview.schedule</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_interview_schedule_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='round_id']" position="after">
+                <field name="progress_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The rounds list lives in etp_recruitment_interview now, on its own tab
+         of the job position. Nothing to add here. -->
+
+</odoo>

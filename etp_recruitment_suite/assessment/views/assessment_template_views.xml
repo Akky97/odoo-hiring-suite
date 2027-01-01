@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_assessment_template_list" model="ir.ui.view">
+        <field name="name">etp.assessment.template.list</field>
+        <field name="model">etp.assessment.template</field>
+        <field name="arch" type="xml">
+            <list string="Question Papers" decoration-success="state == 'published'"
+                  decoration-muted="state == 'archived'">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="topic" optional="show"/>
+                <field name="section_count" string="Sections"/>
+                <field name="question_count" string="Questions"/>
+                <field name="total_marks"/>
+                <field name="pass_mark_percent"/>
+                <field name="duration_minutes"/>
+                <field name="attempt_count" string="Attempts" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'published'"
+                       decoration-info="state == 'draft'"/>
+                <field name="active" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        Two-step authoring on one record. `form_step` decides which half is on
+        screen, so the paper is saved and re-openable at every point — nothing
+        is parked in a wizard that a closed tab would lose. Step one settles what
+        the paper is; step two is the writing.
+    -->
+    <record id="view_assessment_template_form" model="ir.ui.view">
+        <field name="name">etp.assessment.template.form</field>
+        <field name="model">etp.assessment.template</field>
+        <field name="arch" type="xml">
+            <form string="Question Paper">
+                <header>
+                    <button name="action_step_questions" type="object"
+                            string="Save &amp; Add Questions" class="btn-primary"
+                            invisible="form_step != 'details'"/>
+                    <button name="action_step_details" type="object"
+                            string="Back to Details"
+                            invisible="form_step != 'questions'"/>
+                    <button name="action_publish" type="object" string="Publish"
+                            class="btn-primary"
+                            invisible="form_step != 'questions' or state != 'draft'"/>
+                    <button name="action_reset_to_draft" type="object" string="Back to Draft"
+                            invisible="state != 'published'"/>
+                    <button name="action_archive_paper" type="object" string="Archive"
+                            invisible="state == 'archived'"/>
+                    <field name="form_step" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attempts" type="object"
+                                class="oe_stat_button" icon="fa-pencil-square-o">
+                            <field name="attempt_count" widget="statinfo" string="Attempts"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <widget name="web_ribbon" title="Published" bg_color="text-bg-success"
+                            invisible="state != 'published'"/>
+
+                    <div class="oe_title">
+                        <label for="name" string="Question Paper"/>
+                        <h1><field name="name" placeholder="e.g. Backend Aptitude — Set A"/></h1>
+                    </div>
+
+                    <!-- ============ STEP 1 — details ============ -->
+                    <div invisible="form_step != 'details'">
+                        <group>
+                            <group string="Paper" name="paper">
+                                <field name="job_id" options="{'no_create': True}"/>
+                                <field name="topic"/>
+                                <field name="active"/>
+                            </group>
+                            <group string="Marks &amp; Timing" name="marks_timing">
+                                <field name="pass_mark_percent"/>
+                                <field name="duration_minutes"/>
+                                <field name="max_attempts"/>
+                            </group>
+                        </group>
+                        <separator string="Attempt Instructions"/>
+                        <p class="text-muted mb-1">
+                            Shown to the candidate before they press Begin — what to expect,
+                            what is allowed, how long they have.
+                        </p>
+                        <field name="description" nolabel="1"
+                               placeholder="Type the instructions the candidate will read…"/>
+                        <group string="Attempt Integrity">
+                            <group>
+                                <field name="require_fullscreen"/>
+                                <field name="block_copy_paste"/>
+                            </group>
+                            <group>
+                                <field name="detect_tab_switch"/>
+                                <field name="warning_cap"/>
+                            </group>
+                        </group>
+                        <div class="text-muted mt-3">
+                            Press <b>Save &amp; Add Questions</b> to write the sections and
+                            questions. You can come back to these details at any time.
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 2 — sections and questions ============ -->
+                    <div invisible="form_step != 'questions'">
+                        <field name="section_count" invisible="1"/>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <button name="action_open_question_wizard" type="object"
+                                    class="btn btn-primary" icon="fa-plus"
+                                    invisible="state != 'draft'">
+                                Add Questions
+                            </button>
+                            <button name="action_open_bank_picker" type="object"
+                                    class="btn btn-secondary btn-sm"
+                                    invisible="state != 'draft'">
+                                Add from Question Bank
+                            </button>
+                            <span class="text-muted ms-auto">
+                                Each section below shows its own question count and mark total.
+                            </span>
+                        </div>
+
+                        <div class="alert alert-info" role="status"
+                             invisible="section_count > 0 or state != 'draft'">
+                            Press <b>Add Questions</b> to begin. Name the section once in the
+                            dialog, then keep adding questions without leaving it.
+                        </div>
+
+                        <separator string="Sections"/>
+                        <field name="section_ids" nolabel="1" readonly="state != 'draft'">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name" placeholder="e.g. Aptitude"/>
+                                <field name="description" placeholder="Instructions for this section"/>
+                                <field name="question_count" string="Questions"/>
+                                <field name="total_marks"/>
+                            </list>
+                        </field>
+
+                        <separator string="Questions"/>
+                        <p class="text-muted" invisible="section_count == 0">
+                            Open a row to edit a question or its options. New questions are
+                            written through <b>Add Questions</b> above.
+                        </p>
+                        <field name="question_ids" nolabel="1" readonly="state != 'draft'"
+                               invisible="section_count == 0">
+                            <!-- create="0": the prompt is required rich text, which an inline
+                                 row cannot hold, so offering inline creation only ever produced
+                                 a save error. -->
+                            <list editable="bottom" create="0" default_order="sequence">
+                                <field name="sequence" widget="handle"/>
+                                <field name="section_id" options="{'no_create': True}"/>
+                                <field name="name"/>
+                                <field name="question_type"/>
+                                <field name="marks" sum="Total"/>
+                                <field name="negative_marks"/>
+                                <field name="difficulty" optional="hide"/>
+                                <field name="is_objective" string="Auto-marked" readonly="1"/>
+                                <field name="template_id" column_invisible="True"/>
+                            </list>
+                            <form string="Question">
+                                <group>
+                                    <group>
+                                        <field name="section_id" options="{'no_create': True}"/>
+                                        <field name="name"/>
+                                        <field name="question_type"/>
+                                        <field name="topic"/>
+                                        <field name="difficulty"/>
+                                    </group>
+                                    <group>
+                                        <field name="marks"/>
+                                        <field name="negative_marks"/>
+                                        <field name="is_objective" readonly="1"/>
+                                        <field name="bank_question_id" readonly="1"
+                                               invisible="not bank_question_id"/>
+                                        <field name="template_id" invisible="1"/>
+                                    </group>
+                                </group>
+                                <separator string="Question"/>
+                                <field name="prompt" nolabel="1"/>
+                                <div invisible="not is_objective">
+                                    <separator string="Answer Options"/>
+                                    <field name="option_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="name" placeholder="Option text"/>
+                                            <field name="is_correct" widget="boolean_toggle"/>
+                                        </list>
+                                    </field>
+                                </div>
+                                <div class="alert alert-info py-2" role="status"
+                                     invisible="is_objective">
+                                    Marked by a person — the evaluator enters a mark per answer
+                                    once the candidate submits.
+                                </div>
+                                <separator string="Explanation"/>
+                                <field name="explanation" nolabel="1"/>
+                            </form>
+                        </field>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_assessment_template_search" model="ir.ui.view">
+        <field name="name">etp.assessment.template.search</field>
+        <field name="model">etp.assessment.template</field>
+        <field name="arch" type="xml">
+            <search string="Question Papers">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="topic"/>
+                <filter name="published" string="Published" domain="[('state','=','published')]"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+                <group>
+                    <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_state" string="Status" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_topic" string="Topic" domain="[]" context="{'group_by': 'topic'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_bank_picker_form" model="ir.ui.view">
+        <field name="name">etp.assessment.bank.picker.form</field>
+        <field name="model">etp.assessment.bank.picker</field>
+        <field name="arch" type="xml">
+            <form string="Add Questions">
+                <group>
+                    <field name="template_id" invisible="1"/>
+                    <field name="section_id" options="{'no_create': True}"/>
+                </group>
+                <field name="question_ids" nolabel="1" widget="many2many">
+                    <list>
+                        <field name="name"/>
+                        <field name="topic"/>
+                        <field name="question_type"/>
+                        <field name="difficulty"/>
+                        <field name="marks"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_add" type="object" string="Add to Paper" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_assessment_template" model="ir.actions.act_window">
+        <field name="name">Question Papers</field>
+        <field name="res_model">etp.assessment.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first question paper</p>
+            <p>Settle the name, timing and instructions first, then write the sections and
+               their questions. Publish it when it is ready to be sent to candidates.</p>
+        </field>
+    </record>
+
+</odoo>

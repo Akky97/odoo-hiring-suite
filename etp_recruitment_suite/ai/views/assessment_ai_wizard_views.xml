@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_assessment_ai_wizard_form" model="ir.ui.view">
+        <field name="name">etp.assessment.ai.wizard.form</field>
+        <field name="model">etp.assessment.ai.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate a Question Paper">
+                <field name="template_id" invisible="1"/>
+
+                <div class="alert alert-info d-flex align-items-center gap-2 py-2"
+                     role="status">
+                    <i class="fa fa-magic"/>
+                    <span>
+                        The model writes the sections, the questions, the options and the
+                        answer key. Read them before publishing the paper — a generated
+                        question is a draft, not a decision.
+                    </span>
+                </div>
+
+                <group>
+                    <group string="Write Against">
+                        <field name="job_id" options="{'no_create': True}"/>
+                        <field name="topic" placeholder="e.g. Python, SQL, system design"/>
+                    </group>
+                    <group string="Ask For">
+                        <field name="objective_count"/>
+                        <field name="objective_marks"/>
+                        <field name="subjective_count"/>
+                        <field name="subjective_marks"/>
+                        <field name="difficulty" widget="radio" options="{'horizontal': true}"/>
+                        <field name="replace_existing"/>
+                    </group>
+                </group>
+
+                <group string="Job Description">
+                    <field name="jd_text" nolabel="1"
+                           placeholder="What the role actually involves. The fuller this is, the more specific the questions…"/>
+                </group>
+
+                <footer>
+                    <button name="action_generate" type="object"
+                            string="Generate" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_assessment_ai_wizard" model="ir.actions.act_window">
+        <field name="name">Generate with AI</field>
+        <field name="res_model">etp.assessment.ai.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

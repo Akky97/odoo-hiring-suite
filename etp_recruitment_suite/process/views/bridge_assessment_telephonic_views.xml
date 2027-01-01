@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_telephonic_wizard_assessment" model="ir.ui.view">
+        <field name="name">etp.telephonic.round.wizard.form.assessment</field>
+        <field name="model">etp.telephonic.round.wizard</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_telephonic_round_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='next_step_summary']" position="after">
+                <field name="will_send_assessment" invisible="1"/>
+                <field name="assessment_template_id" readonly="1"
+                       invisible="not will_send_assessment"/>
+                <field name="assessment_link_hours" readonly="1"
+                       invisible="not will_send_assessment"/>
+                <div class="text-muted" colspan="2" invisible="not will_send_assessment">
+                    Passing emails the link to the candidate straight away. It expires after the
+                    hours shown, which is set globally in Recruitment settings.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

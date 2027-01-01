@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_google_meet" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.google.meet</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="calendar.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='calendar']" position="inside">
+                <setting id="google_meet_setting" string="Google Meet"
+                         help="Create a Google Meet link from any calendar event"
+                         company_dependent="1">
+                    <field name="google_meet_connection_state" invisible="1"/>
+                    <div class="content-group">
+                        <div class="mt8">
+                            <span class="badge text-bg-success"
+                                  invisible="google_meet_connection_state != 'connected'">Connected</span>
+                            <span class="badge text-bg-warning"
+                                  invisible="google_meet_connection_state != 'token_only'">Access token only — no refresh token</span>
+                            <span class="badge text-bg-secondary"
+                                  invisible="google_meet_connection_state != 'disconnected'">Not connected</span>
+                        </div>
+                        <div class="row mt16">
+                            <label for="google_meet_client_id" string="Client ID"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_client_id" nolabel="1"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="google_meet_client_secret" string="Client Secret"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_client_secret" nolabel="1" password="True"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="google_meet_redirect_uri" string="Redirect URI"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_redirect_uri" nolabel="1"
+                                   placeholder="https://your-odoo/google_meet/callback"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="google_meet_authorization_code" string="Authorization Code"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_authorization_code" nolabel="1"
+                                   placeholder="Paste the code from the redirect URL"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="google_meet_refresh_token" string="Refresh Token"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_refresh_token" nolabel="1"
+                                   readonly="1" password="True"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="google_meet_access_token_expiry" string="Token Expires"
+                                   class="col-4 col-lg-4 o_light_label"/>
+                            <field name="google_meet_access_token_expiry" nolabel="1" readonly="1"/>
+                        </div>
+                        <div class="mt16 text-muted">
+                            Save the credentials first — the buttons below talk to Google with
+                            what is stored, not with what is still being typed. Accept the
+                            consent screen: skipping it returns an access token with nothing to
+                            renew it with.
+                        </div>
+                        <div class="mt8 d-flex flex-wrap gap-2">
+                            <button name="action_google_meet_authorize" type="object"
+                                    string="Authorize with Google" icon="oi-arrow-right"
+                                    class="btn-link"/>
+                            <button name="action_google_meet_exchange_code" type="object"
+                                    string="Exchange Code for Token" icon="oi-arrow-right"
+                                    class="btn-link"
+                                    invisible="not google_meet_authorization_code"/>
+                            <button name="action_google_meet_refresh_token" type="object"
+                                    string="Refresh Token" icon="oi-arrow-right"
+                                    class="btn-link"
+                                    invisible="not google_meet_refresh_token"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

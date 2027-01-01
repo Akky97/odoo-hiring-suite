@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_assessment_config_settings_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.assessment.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="etp_recruitment_suite.view_assessment_config_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='etp_recruitment_assessment']" position="inside">
+
+                <block title="AI" name="assessment_ai">
+                    <setting id="ai_enabled_setting"
+                             string="AI Features"
+                             help="Resume screening, paper generation and answer scoring. Nothing appears on a form and no answer is scored until this is on and a key is saved below.">
+                        <field name="ai_enabled"/>
+                        <div class="content-group mt-3" invisible="not ai_enabled">
+                            <div class="row">
+                                <label for="ai_provider" class="col-lg-4 o_light_label"/>
+                                <field name="ai_provider"/>
+                            </div>
+                            <div class="row">
+                                <label for="ai_api_key" class="col-lg-4 o_light_label"/>
+                                <field name="ai_api_key" password="True"
+                                       placeholder="Paste the key for the provider above"/>
+                            </div>
+                            <div class="row">
+                                <label for="ai_model" class="col-lg-4 o_light_label"/>
+                                <field name="ai_model" placeholder="Leave empty for the provider default"/>
+                            </div>
+                            <div class="row">
+                                <label for="ai_base_url" class="col-lg-4 o_light_label"/>
+                                <field name="ai_base_url" placeholder="Leave empty for the provider default"/>
+                            </div>
+                            <div class="row">
+                                <label for="ai_max_tokens" class="col-lg-4 o_light_label"/>
+                                <field name="ai_max_tokens"/>
+                            </div>
+                            <field name="ai_provider_hint" class="text-muted" readonly="1" nolabel="1"/>
+                            <div class="mt-2">
+                                <button name="action_ai_test_connection" type="object"
+                                        string="Test Connection" icon="oi-arrow-right"
+                                        class="btn-link"/>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting id="ai_resume_setting"
+                             string="Resume Screening"
+                             help="The prompt the model reads a CV against. The job's own description is appended to it automatically."
+                             invisible="not ai_enabled">
+                        <div class="content-group mt-2">
+                            <field name="ai_resume_prompt" widget="text"
+                                   placeholder="What the model should look for, and what it should ignore…"/>
+                            <div class="row mt-2">
+                                <label for="ai_resume_pass_score" class="col-lg-4 o_light_label"/>
+                                <field name="ai_resume_pass_score"/>
+                            </div>
+                            <div class="mt-2"><field name="ai_resume_advance"/>
+                                <label for="ai_resume_advance"/></div>
+                            <div><field name="ai_resume_refuse"/>
+                                <label for="ai_resume_refuse"/></div>
+                        </div>
+                    </setting>
+
+                    <setting id="ai_scoring_setting"
+                             string="Score Written Answers"
+                             help="A model mark is an ordinary evaluation record: it carries who awarded it and when, it appends to the marking history rather than replacing it, and a person can re-mark over the top at any time."
+                             invisible="not ai_enabled">
+                        <field name="ai_score_answers"/>
+                        <div class="content-group mt-2" invisible="not ai_score_answers">
+                            <div><field name="ai_score_on_submit"/>
+                                <label for="ai_score_on_submit"/></div>
+                        </div>
+                    </setting>
+                </block>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

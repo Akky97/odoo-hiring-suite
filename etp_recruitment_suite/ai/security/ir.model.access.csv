@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_assessment_ai_wizard_user,etp.assessment.ai.wizard.user,model_etp_assessment_ai_wizard,hr_recruitment.group_hr_recruitment_user,1,1,1,1

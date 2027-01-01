@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_job_form_selection_process" model="ir.ui.view">
+        <field name="name">hr.job.form.selection.process</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Selection Process" name="selection_process_page"
+                      groups="hr_recruitment.group_hr_recruitment_user">
+
+                    <div class="alert alert-info" role="status" name="etp_steps_help">
+                        The selection process is a fixed set of steps. Turn on the ones this
+                        position needs — a step that is off is skipped entirely, and candidates
+                        never wait on it. The order is fixed too: a candidate reaches a step only
+                        once every mandatory step above it is cleared.
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3"
+                         name="etp_steps_toolbar">
+                        <button name="action_sync_fixed_stages" type="object"
+                                class="btn btn-link btn-sm"
+                                help="Add any steps introduced since this position was created.">
+                            Refresh step list
+                        </button>
+                        <span class="text-muted ms-auto">
+                            <field name="enabled_stage_count" nolabel="1" class="oe_inline"/>
+                            of
+                            <field name="selection_stage_count" nolabel="1" class="oe_inline"/>
+                            steps enabled,
+                            <field name="mandatory_stage_count" nolabel="1" class="oe_inline"/>
+                            mandatory.
+                        </span>
+                    </div>
+
+                    <separator string="Recruitment Stages"/>
+                    <field name="selection_stage_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0" default_order="sequence">
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="is_enabled" widget="boolean_toggle" string="On"/>
+                            <field name="name" readonly="1"/>
+                            <field name="stage_type" readonly="1" force_save="1"/>
+                            <field name="is_mandatory" widget="boolean_toggle"
+                                   readonly="not is_enabled"/>
+                            <field name="poc_user_id" widget="many2one_avatar_user"
+                                   options="{'no_create': True}" readonly="not is_enabled"/>
+                            <field name="passing_criteria" readonly="not is_enabled"/>
+                            <field name="min_passing_score"
+                                   readonly="passing_criteria != 'score' or not is_enabled"/>
+                            <field name="description" optional="hide"/>
+                            <field name="active" column_invisible="True"/>
+                            <field name="job_id" column_invisible="True"/>
+                            <field name="company_id" column_invisible="True"/>
+                        </list>
+                    </field>
+
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

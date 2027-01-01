@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stage_progress_list" model="ir.ui.view">
+        <field name="name">hr.applicant.stage.progress.list</field>
+        <field name="model">hr.applicant.stage.progress</field>
+        <field name="arch" type="xml">
+            <list string="Stage History" decoration-success="state == 'cleared'"
+                  decoration-danger="state == 'failed'"
+                  decoration-muted="state in ('skipped', 'not_applicable')"
+                  decoration-bf="state == 'in_progress'">
+                <field name="sequence" column_invisible="True"/>
+                <field name="applicant_id" optional="show"/>
+                <field name="selection_stage_id" string="Stage"/>
+                <field name="stage_type"/>
+                <field name="is_mandatory" widget="boolean_toggle" readonly="1"/>
+                <field name="poc_user_id" widget="many2one_avatar_user"/>
+                <field name="score" optional="hide"/>
+                <field name="started_on" optional="hide"/>
+                <field name="closed_on" optional="hide"/>
+                <field name="is_overridden" string="Overridden" optional="hide"/>
+                <field name="override_user_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'cleared'"
+                       decoration-danger="state == 'failed'"
+                       decoration-info="state == 'in_progress'"/>
+                <field name="job_id" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stage_progress_form" model="ir.ui.view">
+        <field name="name">hr.applicant.stage.progress.form</field>
+        <field name="model">hr.applicant.stage.progress</field>
+        <field name="arch" type="xml">
+            <form string="Stage Progress">
+                <header>
+                    <button name="action_start" type="object" string="Start"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_clear" type="object" string="Clear"
+                            class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_fail" type="object" string="Fail"
+                            invisible="state != 'in_progress'"
+                            confirm="Failing a mandatory stage refuses the application. Continue?"/>
+                    <button name="action_skip" type="object" string="Skip"
+                            invisible="state != 'pending' or is_mandatory"/>
+                    <button name="action_mark_not_applicable" type="object" string="Not Applicable"
+                            invisible="state != 'pending' or is_mandatory"/>
+                    <button name="action_override_cleared" type="object" string="Override to Cleared"
+                            invisible="state != 'failed'"
+                            groups="hr_recruitment.group_hr_recruitment_manager"
+                            confirm="This records you as having overridden the result. Continue?"/>
+                    <button name="action_reopen" type="object" string="Move Back Here"
+                            invisible="state in ('pending', 'in_progress')"
+                            groups="hr_recruitment.group_hr_recruitment_user"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,in_progress,cleared"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="selection_stage_id" options="{'no_create': True}"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not is_overridden">
+                        Result overridden by <field name="override_user_id" readonly="1" class="oe_inline"/>
+                        on <field name="override_date" readonly="1" class="oe_inline"/>.
+                    </div>
+                    <group>
+                        <group string="Candidate">
+                            <field name="applicant_id" options="{'no_create': True}"/>
+                            <field name="job_id" readonly="1"/>
+                            <field name="stage_type" readonly="1"/>
+                            <field name="is_mandatory" readonly="1"/>
+                        </group>
+                        <group string="Outcome">
+                            <field name="poc_user_id" widget="many2one_avatar_user"/>
+                            <field name="passing_criteria" readonly="1"/>
+                            <field name="min_passing_score" readonly="1"
+                                   invisible="passing_criteria != 'score'"/>
+                            <field name="score"/>
+                            <field name="started_on"/>
+                            <field name="closed_on"/>
+                        </group>
+                    </group>
+                    <group string="Remarks">
+                        <field name="remarks" nolabel="1"
+                               placeholder="Required to override a result or move a candidate back."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stage_progress_search" model="ir.ui.view">
+        <field name="name">hr.applicant.stage.progress.search</field>
+        <field name="model">hr.applicant.stage.progress</field>
+        <field name="arch" type="xml">
+            <search string="Stage Progress">
+                <field name="applicant_id"/>
+                <field name="selection_stage_id"/>
+                <field name="job_id"/>
+                <field name="poc_user_id"/>
+                <filter name="open" string="Open" domain="[('state','in',['pending','in_progress'])]"/>
+                <filter name="cleared" string="Cleared" domain="[('state','=','cleared')]"/>
+                <filter name="failed" string="Failed" domain="[('state','=','failed')]"/>
+                <separator/>
+                <filter name="mine" string="My Stages" domain="[('poc_user_id','=',uid)]"/>
+                <filter name="overridden" string="Overridden" domain="[('is_overridden','=',True)]"/>
+                <group>
+                    <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_stage" string="Stage" domain="[]" context="{'group_by': 'selection_stage_id'}"/>
+                    <filter name="group_type" string="Stage Type" domain="[]" context="{'group_by': 'stage_type'}"/>
+                    <filter name="group_state" string="Status" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stage_progress" model="ir.actions.act_window">
+        <field name="name">Stage Progress</field>
+        <field name="res_model">hr.applicant.stage.progress</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_mine': 1, 'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waiting on you</p>
+            <p>This opens on open steps where you are the responsible person. Clear the
+               filters to see every candidate's progress.</p>
+        </field>
+    </record>
+
+
+</odoo>

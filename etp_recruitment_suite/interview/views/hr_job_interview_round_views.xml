@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_interview_round_list" model="ir.ui.view">
+        <field name="name">hr.job.interview.round.list</field>
+        <field name="model">hr.job.interview.round</field>
+        <field name="arch" type="xml">
+            <list string="Interview Rounds" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="interview_type"/>
+                <field name="interview_mode"/>
+                <field name="duration_minutes"/>
+                <field name="interviewer_ids" widget="many2many_avatar_user"/>
+                <field name="coordinator_id" widget="many2one_avatar_user"/>
+                <field name="is_mandatory" widget="boolean_toggle"/>
+                <field name="passing_criteria"/>
+                <field name="min_passing_score" readonly="passing_criteria != 'score'"/>
+                <field name="score_method" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+                <field name="job_id" column_invisible="True"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_interview_round_form" model="ir.ui.view">
+        <field name="name">hr.job.interview.round.form</field>
+        <field name="model">hr.job.interview.round</field>
+        <field name="arch" type="xml">
+            <form string="Interview Round">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_schedules" type="object"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="schedule_count" widget="statinfo" string="Interviews"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Technical Manager Round"/></h1>
+                    </div>
+                    <group>
+                        <group string="Round">
+                            <field name="job_id" options="{'no_create': True}"/>
+                            <field name="sequence"/>
+                            <field name="interview_type"/>
+                            <field name="interview_mode"/>
+                            <field name="duration_minutes"/>
+                            <field name="is_mandatory"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Scoring">
+                            <field name="passing_criteria"/>
+                            <field name="min_passing_score"
+                                   invisible="passing_criteria != 'score'"/>
+                            <field name="score_method"/>
+                            <field name="criterion_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   placeholder="Leave empty to use every active criterion"/>
+                        </group>
+                    </group>
+                    <group string="People">
+                        <field name="coordinator_id" widget="many2one_avatar_user"/>
+                        <field name="interviewer_ids" widget="many2many_avatar_user"/>
+                    </group>
+                    <notebook>
+                        <page string="Panel Order" name="panel">
+                            <p class="text-muted">
+                                Use this when the order interviewers see the candidate in matters.
+                                Anyone listed here can interview whether or not they are in the
+                                list above.
+                            </p>
+                            <field name="panel_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="role"/>
+                                    <field name="is_required" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <field name="instructions" nolabel="1"
+                                   placeholder="Briefing for the panel and the candidate."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_interview_round" model="ir.actions.act_window">
+        <field name="name">Interview Rounds</field>
+        <field name="res_model">hr.job.interview.round</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_job': 1}</field>
+    </record>
+
+    <record id="view_interview_round_search" model="ir.ui.view">
+        <field name="name">hr.job.interview.round.search</field>
+        <field name="model">hr.job.interview.round</field>
+        <field name="arch" type="xml">
+            <search string="Interview Rounds">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="interviewer_ids"/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+                <group>
+                    <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_type" string="Interview Type" domain="[]" context="{'group_by': 'interview_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>
