@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Selection Stages sits directly under recruitment configuration. It had a
+        "Selection Process" group of its own while the document requirements and
+        categories lived beside it; with those gone it was a group wrapping one
+        item, which is a click for nothing.
+    -->
+    <menuitem id="menu_hr_job_selection_stage"
+              name="Selection Stages"
+              parent="hr_recruitment.menu_hr_recruitment_configuration"
+              action="action_hr_job_selection_stage"
+              sequence="50"
+              groups="hr_recruitment.group_hr_recruitment_user"/>
+
+    <!--
+        Open Positions: the roles actually open to applicants, as cards.
+
+        "Open" means the job description has been approved — before that the
+        scope and the salary are still being argued over and nobody should be
+        applying.
+
+        It reuses hr_recruitment's own job kanban rather than defining another,
+        which is what makes clicking a card open that position's applications —
+        grouped by stage, because the applicant kanban already groups that way.
+    -->
+    <record id="action_hr_job_open" model="ir.actions.act_window">
+        <field name="name">Open Positions</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_id" ref="hr_recruitment.view_hr_job_kanban"/>
+        <field name="domain">[('jd_state', '=', 'approved')]</field>
+        <!-- A default, not part of the domain: clearing the facet shows every
+             approved position including the ones already filled. -->
+        <field name="context">{'search_default_in_recruitment': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No open positions</p>
+            <p>A position appears here once its job description is approved.
+               Click a card to see who has applied.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_hr_job_open"
+              name="Open Positions"
+              parent="hr_recruitment.menu_hr_recruitment_root"
+              action="action_hr_job_open"
+              sequence="20"
+              groups="hr_recruitment.group_hr_recruitment_user"/>
+
+</odoo>

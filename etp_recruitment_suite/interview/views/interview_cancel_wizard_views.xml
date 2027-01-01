@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_interview_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">etp.interview.cancel.wizard.form</field>
+        <field name="model">etp.interview.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Interview">
+                <field name="schedule_id" invisible="1"/>
+                <field name="interview_mode" invisible="1"/>
+                <field name="has_next_round" invisible="1"/>
+
+                <group>
+                    <group string="Booking">
+                        <field name="applicant_id" readonly="1"/>
+                        <field name="job_id" readonly="1"/>
+                        <field name="round_id" readonly="1"/>
+                        <field name="current_start" readonly="1"/>
+                        <field name="current_link" widget="url" readonly="1"
+                               invisible="not current_link"/>
+                    </group>
+                </group>
+
+                <separator string="What is happening?"/>
+                <field name="mode" widget="radio" nolabel="1"/>
+
+                <!-- ============ move it ============ -->
+                <div invisible="mode != 'reschedule'">
+                    <group>
+                        <group string="New Slot">
+                            <field name="new_start"/>
+                            <field name="duration_option"/>
+                            <field name="duration_minutes"
+                                   invisible="duration_option != 'custom'"/>
+                            <field name="new_end" readonly="1"/>
+                        </group>
+                        <group string="Notify">
+                            <field name="notify_candidate"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info py-2" role="status"
+                         invisible="interview_mode != 'video'">
+                        The current Google Meet is cancelled and a new link is generated for the
+                        new slot. The old link stops working, so nobody walks into an empty room.
+                    </div>
+                </div>
+
+                <!-- ============ decide now ============ -->
+                <div invisible="mode != 'decide'">
+                    <separator string="Decision"/>
+                    <field name="decision" widget="radio" nolabel="1"/>
+                    <div class="alert alert-warning py-2" role="status"
+                         invisible="decision != 'pass'">
+                        The candidate moves on as though the round were passed.
+                        <span invisible="not has_next_round">
+                            The next round becomes available to schedule.
+                        </span>
+                    </div>
+                    <div class="alert alert-danger py-2" role="status"
+                         invisible="decision != 'reject'">
+                        The application is refused — archived with a reason, and reversible by
+                        unarchiving, exactly as the Refuse button does.
+                    </div>
+                    <div class="alert alert-info py-2" role="status">
+                        The meeting is cancelled either way, and the Google Meet with it.
+                    </div>
+                </div>
+
+                <separator string="Reason"/>
+                <field name="reason" nolabel="1" required="1"
+                       placeholder="Required. Goes on the record and on the applicant's chatter."/>
+
+                <footer>
+                    <button name="action_apply" type="object" class="btn-primary"
+                            string="Confirm"/>
+                    <button string="Keep the Interview" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

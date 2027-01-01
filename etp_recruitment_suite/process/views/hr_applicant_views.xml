@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_applicant_form_recruitment_process" model="ir.ui.view">
+        <field name="name">hr.applicant.form.recruitment.process</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_stage_history" type="object"
+                        class="oe_stat_button" icon="fa-list-ol"
+                        groups="hr_recruitment.group_hr_recruitment_user">
+                    <field name="stage_progress_count" widget="statinfo" string="Stages"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Recruitment Process" name="recruitment_process_page"
+                      groups="hr_recruitment.group_hr_recruitment_user">
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <button name="action_generate_selection_process" type="object"
+                                class="btn btn-primary btn-sm"
+                                invisible="stage_progress_count > 0">
+                            Start the selection process
+                        </button>
+                        <button name="action_generate_selection_process" type="object"
+                                class="btn btn-secondary btn-sm"
+                                invisible="stage_progress_count == 0"
+                                help="Pick up stages added to the job position since this candidate applied.">
+                            Sync stages
+                        </button>
+                        <button name="action_open_telephonic_round" type="object"
+                                class="btn btn-primary btn-sm" icon="fa-phone"
+                                invisible="not telephonic_round_open">
+                            Telephonic Round
+                        </button>
+                    </div>
+
+                    <!-- Progress indicator: where this candidate stands, at a glance. -->
+                    <div class="mb-3" invisible="stage_progress_count == 0">
+                        <field name="selection_progress" widget="progressbar"
+                               options="{'max_value': 100}" nolabel="1"/>
+                    </div>
+
+                    <group invisible="stage_progress_count == 0">
+                        <group string="Position">
+                            <field name="previous_progress_id" readonly="1"/>
+                            <field name="current_progress_id" readonly="1"/>
+                            <field name="next_progress_id" readonly="1"/>
+                        </group>
+                        <group string="Ownership">
+                            <field name="current_stage_poc_id" widget="many2one_avatar_user" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <separator string="Stage History"/>
+                    <field name="stage_progress_ids" nolabel="1" readonly="1">
+                        <tree decoration-success="state == 'cleared'"
+                              decoration-danger="state == 'failed'"
+                              decoration-muted="state in ('skipped', 'not_applicable')"
+                              decoration-bf="state == 'in_progress'">
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="selection_stage_id" string="Stage"/>
+                            <field name="stage_type"/>
+                            <field name="is_mandatory" widget="boolean_toggle"/>
+                            <field name="poc_user_id" widget="many2one_avatar_user"/>
+                            <field name="score"/>
+                            <field name="started_on"/>
+                            <field name="closed_on"/>
+                            <field name="is_overridden" string="Overridden"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'cleared'"
+                                   decoration-danger="state == 'failed'"
+                                   decoration-info="state == 'in_progress'"/>
+                        </tree>
+                    </field>
+
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

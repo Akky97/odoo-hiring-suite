@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_interview_evaluation_list" model="ir.ui.view">
+        <field name="name">etp.interview.evaluation.list</field>
+        <field name="model">etp.interview.evaluation</field>
+        <field name="arch" type="xml">
+            <tree string="Evaluations" decoration-muted="state == 'draft'">
+                <field name="applicant_id"/>
+                <field name="job_id" optional="show"/>
+                <field name="round_id"/>
+                <field name="interviewer_id" widget="many2one_avatar_user"/>
+                <field name="interview_date"/>
+                <field name="raw_score"/>
+                <field name="weighted_score"/>
+                <field name="overall_rating"/>
+                <field name="recommendation"/>
+                <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
+                <field name="company_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_interview_evaluation_form" model="ir.ui.view">
+        <field name="name">etp.interview.evaluation.form</field>
+        <field name="model">etp.interview.evaluation</field>
+        <field name="arch" type="xml">
+            <form string="Interview Evaluation">
+                <header>
+                    <button name="action_submit" type="object" string="Submit Evaluation"
+                            class="btn-primary" invisible="state == 'submitted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state == 'submitted'">
+                        Score every criterion and give a recommendation. Once submitted the
+                        evaluation is closed — panel members do not revise after seeing each other.
+                    </div>
+                    <group>
+                        <group string="Interview">
+                            <field name="schedule_id" options="{'no_create': True}" readonly="1"/>
+                            <field name="applicant_id" readonly="1"/>
+                            <field name="job_id" readonly="1"/>
+                            <field name="round_id" readonly="1"/>
+                            <field name="interview_date" readonly="1"/>
+                        </group>
+                        <group string="Result">
+                            <field name="interviewer_id" widget="many2one_avatar_user" readonly="1"/>
+                            <field name="obtained_marks" readonly="1"/>
+                            <field name="max_marks" readonly="1"/>
+                            <field name="raw_score" readonly="1"/>
+                            <field name="weighted_score" readonly="1"/>
+                            <field name="overall_rating"/>
+                            <field name="recommendation"/>
+                        </group>
+                    </group>
+                    <separator string="Criterion Scores"/>
+                    <field name="score_ids" nolabel="1" readonly="state == 'submitted'">
+                        <tree editable="bottom" create="0" delete="0">
+                            <field name="sequence" column_invisible="True"/>
+                            <field name="criterion_id" readonly="1"/>
+                            <field name="score"/>
+                            <field name="max_score" readonly="1"/>
+                            <field name="weight" readonly="1"/>
+                            <field name="remarks"/>
+                        </tree>
+                    </field>
+                    <notebook>
+                        <page string="Feedback" name="feedback">
+                            <group>
+                                <field name="feedback" nolabel="1" placeholder="Overall feedback."/>
+                            </group>
+                        </page>
+                        <page string="Strengths and Weaknesses" name="sw">
+                            <group>
+                                <group string="Strengths">
+                                    <field name="strengths" nolabel="1"/>
+                                </group>
+                                <group string="Weaknesses">
+                                    <field name="weaknesses" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_interview_evaluation_search" model="ir.ui.view">
+        <field name="name">etp.interview.evaluation.search</field>
+        <field name="model">etp.interview.evaluation</field>
+        <field name="arch" type="xml">
+            <search string="Evaluations">
+                <field name="applicant_id"/>
+                <field name="interviewer_id"/>
+                <field name="round_id"/>
+                <field name="job_id"/>
+                <filter name="mine" string="Mine" domain="[('interviewer_id','=',uid)]"/>
+                <filter name="draft" string="Not Submitted" domain="[('state','=','draft')]"/>
+                <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <group>
+                    <filter name="group_interviewer" string="Interviewer" domain="[]" context="{'group_by': 'interviewer_id'}"/>
+                    <filter name="group_round" string="Round" domain="[]" context="{'group_by': 'round_id'}"/>
+                    <filter name="group_rec" string="Recommendation" domain="[]" context="{'group_by': 'recommendation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_interview_evaluation" model="ir.actions.act_window">
+        <field name="name">Evaluations</field>
+        <field name="res_model">etp.interview.evaluation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_mine': 1, 'search_default_draft': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to evaluate</p>
+            <p>This opens on your own evaluations still to submit. Clear the filters to see
+               every evaluation.</p>
+        </field>
+    </record>
+
+
+</odoo>

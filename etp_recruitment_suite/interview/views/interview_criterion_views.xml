@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_criterion_list" model="ir.ui.view">
+        <field name="name">etp.interview.criterion.list</field>
+        <field name="model">etp.interview.criterion</field>
+        <field name="arch" type="xml">
+            <tree string="Evaluation Criteria" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="description"/>
+                <field name="weight"/>
+                <field name="max_score"/>
+                <field name="active" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_criterion" model="ir.actions.act_window">
+        <field name="name">Evaluation Criteria</field>
+        <field name="res_model">etp.interview.criterion</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add an evaluation criterion</p>
+            <p>Criteria are what interviewers score candidates on. Weight sets how much each
+               counts when the round combines them.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_calendar_event_form_google_meet" model="ir.ui.view">
+        <field name="name">calendar.event.form.google.meet</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <!-- Next to "Odoo meeting", which is where someone looks for a way
+                 to put a video call on the event. The checkbox below still
+                 owns the state; this is the same tick, where it is wanted. -->
+            <xpath expr="//button[@name='set_discuss_videocall_location']"
+                   position="after">
+                <button name="action_add_google_meet" type="object"
+                        class="btn btn-link btn-sm px-0 ms-2 text-nowrap"
+                        invisible="is_google_meet or not user_can_edit">
+                    <span class="fa fa-plus"/><span> Google Meet</span>
+                </button>
+            </xpath>
+
+            <xpath expr="//button[@name='set_discuss_videocall_location']/.." position="after">
+                <field name="is_google_meet" readonly="not user_can_edit"/>
+                <label for="google_meet_url" string="Meet Link" invisible="not google_meet_url"/>
+                <div class="d-flex" invisible="not google_meet_url">
+                    <field name="google_meet_url" readonly="1" widget="url" class="oe_inline mb-0"/>
+                    <button name="action_join_google_meet" type="object"
+                            class="btn btn-link btn-lg px-1 py-0" help="Join Google Meet">
+                        <span title="Join Google Meet" class="fa fa-sign-in"/>
+                    </button>
+                </div>
+                <field name="google_meet_code" readonly="1" invisible="not google_meet_code"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

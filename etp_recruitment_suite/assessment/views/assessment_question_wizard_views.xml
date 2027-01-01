@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_question_wizard_form" model="ir.ui.view">
+        <field name="name">etp.assessment.question.wizard.form</field>
+        <field name="model">etp.assessment.question.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Question">
+                <field name="template_id" invisible="1"/>
+                <field name="paper_state" invisible="1"/>
+                <field name="is_objective" invisible="1"/>
+
+                <div class="alert alert-success d-flex align-items-center gap-2 py-2"
+                     role="status" invisible="added_count == 0">
+                    <i class="fa fa-check-circle"/>
+                    <span>
+                        <field name="added_count" class="oe_inline" readonly="1"/>
+                        added to this paper so far. Keep going — the section, type and marks
+                        carry over.
+                    </span>
+                </div>
+
+                <group>
+                    <group string="Section">
+                        <field name="section_id" options="{'no_create_edit': True}"
+                               placeholder="Pick an existing section"/>
+                        <field name="new_section_name"
+                               invisible="section_id"
+                               placeholder="…or type a new section name"/>
+                        <field name="section_summary" readonly="1"/>
+                    </group>
+                    <group string="Marking">
+                        <field name="question_type"/>
+                        <field name="marks"/>
+                        <field name="negative_marks"/>
+                        <field name="difficulty"/>
+                    </group>
+                </group>
+
+                <separator string="Question"/>
+                <field name="prompt" nolabel="1" placeholder="What is the candidate asked?"
+                       options="{'collaborative': false}"/>
+
+                <div invisible="not is_objective">
+                    <separator string="Answer Options"/>
+                    <p class="text-muted mb-1">
+                        Tick the correct one. Multiple-choice questions may have several.
+                    </p>
+                    <field name="option_ids" nolabel="1">
+                        <tree editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name" placeholder="Option text"/>
+                            <field name="is_correct" widget="boolean_toggle" string="Correct"/>
+                        </tree>
+                    </field>
+                </div>
+                <div class="alert alert-info py-2" role="status" invisible="is_objective">
+                    This type is marked by a person — the evaluator enters a mark per answer
+                    once the candidate submits, so there are no options to set.
+                </div>
+
+                <group>
+                    <group string="Filing">
+                        <field name="name" placeholder="Auto-numbered if left empty"/>
+                        <field name="topic" placeholder="Defaults to the section name"/>
+                    </group>
+                </group>
+
+                <separator string="Explanation"/>
+                <p class="text-muted mb-1">Internal only. Candidates never see this.</p>
+                <field name="explanation" nolabel="1"
+                       placeholder="Why the correct answer is correct."/>
+
+                <footer>
+                    <button name="action_add_and_next" type="object"
+                            string="Add &amp; Next" class="btn-primary"/>
+                    <button name="action_add_and_close" type="object"
+                            string="Add &amp; Close" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

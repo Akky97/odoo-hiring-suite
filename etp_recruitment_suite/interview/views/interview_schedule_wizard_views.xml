@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_schedule_wizard_form" model="ir.ui.view">
+        <field name="name">etp.interview.schedule.wizard.form</field>
+        <field name="model">etp.interview.schedule.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Schedule Interview">
+                <field name="eligible_applicant_ids" invisible="1"/>
+                <field name="available_interviewer_ids" invisible="1"/>
+
+                <group>
+                    <group string="Round">
+                        <field name="job_id" options="{'no_create': True}"/>
+                        <field name="round_id" options="{'no_create': True}"/>
+                        <field name="interview_mode"/>
+                        <field name="location" invisible="interview_mode != 'face_to_face'"/>
+                    </group>
+                    <group string="When">
+                        <field name="scheduled_start"/>
+                        <field name="duration_option"/>
+                        <field name="duration_minutes" invisible="duration_option != 'custom'"/>
+                        <field name="scheduled_end" readonly="1"/>
+                    </group>
+                </group>
+
+                <group string="Panel">
+                    <field name="coordinator_id" widget="many2one_avatar_user"/>
+                    <field name="interviewer_ids" widget="many2many_avatar_user"
+                           options="{'no_create': True}"
+                           placeholder="Only the panel configured on this round"/>
+                </group>
+
+                <separator string="Candidates"/>
+                <p class="text-muted mb-1">
+                    <field name="eligible_count" class="oe_inline" readonly="1"/>
+                    eligible — in the interview stage and not yet booked for this round.
+                </p>
+                <field name="applicant_ids" nolabel="1" widget="many2many"
+                       options="{'no_create': True}">
+                    <tree>
+                        <field name="partner_name"/>
+                        <field name="email_from"/>
+                        <field name="stage_id"/>
+                        <field name="interview_done_count" string="Rounds Done"/>
+                    </tree>
+                </field>
+                <div class="alert alert-warning py-2" role="status" invisible="eligible_count > 0">
+                    Nobody is eligible for this round yet. Candidates appear here once they reach
+                    the interview stage.
+                </div>
+
+                <div class="alert alert-info py-2" role="status"
+                     invisible="interview_mode != 'video'">
+                    A video round books the calendar and generates a Google Meet link, which is
+                    sent to the candidate and the panel.
+                </div>
+
+                <footer>
+                    <button name="action_schedule" type="object" string="Schedule"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_schedule_wizard" model="ir.actions.act_window">
+        <field name="name">Schedule Interviews</field>
+        <field name="res_model">etp.interview.schedule.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

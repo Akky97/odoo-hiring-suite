@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="group_assessment_poc" model="res.groups">
+        <field name="name">Assessment POC</field>
+        <field name="sequence">16</field>
+        <field name="category_id" ref="base.module_category_human_resources_recruitment"/>
+        <field name="comment">Writes question papers, manages the question bank and marks subjective
+            answers on attempts assigned to them.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="hr_recruitment.group_hr_recruitment_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_assessment_poc'))]"/>
+    </record>
+
+    <data noupdate="1">
+
+        <!-- A POC marks the attempts assigned to them, not the whole intake. -->
+        <record id="rule_assessment_poc" model="ir.rule">
+            <field name="name">Assessments: assigned to me</field>
+            <field name="model_id" ref="model_etp_assessment"/>
+            <field name="domain_force">['|', ('poc_user_id', '=', user.id), ('invigilator_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_assessment_poc'))]"/>
+        </record>
+
+        <record id="rule_assessment_officer" model="ir.rule">
+            <field name="name">Assessments: all</field>
+            <field name="model_id" ref="model_etp_assessment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+        <!--
+            Answers carry the correct options and the explanation, so they are
+            never portal-readable. Interviewers do not see them either: an
+            interviewer's remit is their own panel, not the written paper.
+        -->
+        <record id="rule_assessment_answer_poc" model="ir.rule">
+            <field name="name">Answers: assigned attempts only</field>
+            <field name="model_id" ref="model_etp_assessment_answer"/>
+            <field name="domain_force">[('assessment_id.poc_user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_assessment_poc'))]"/>
+        </record>
+
+        <record id="rule_assessment_answer_officer" model="ir.rule">
+            <field name="name">Answers: all</field>
+            <field name="model_id" ref="model_etp_assessment_answer"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+    </data>
+</odoo>

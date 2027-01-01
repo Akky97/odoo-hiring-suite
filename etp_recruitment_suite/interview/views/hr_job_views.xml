@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        The rounds live on the position, in their own tab rather than squeezed
+        into the recruitment group: a position with four rounds and four panels
+        needs room, and this is the screen where that gets set up.
+    -->
+    <record id="view_hr_job_form_interview_rounds" model="ir.ui.view">
+        <field name="name">hr.job.form.interview.rounds</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Interview Rounds" name="interview_rounds_page"
+                      groups="hr_recruitment.group_hr_recruitment_user">
+                    <div class="alert alert-info" role="status">
+                        Rounds run in order. Each can have its own type, mode, length and panel —
+                        the scheduler offers only the interviewers named here.
+                    </div>
+                    <field name="interview_round_ids" nolabel="1"
+                           context="{'default_job_id': id}">
+                        <tree editable="bottom" default_order="sequence">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name" placeholder="e.g. Round 1 — Technical"/>
+                            <field name="interview_type"/>
+                            <field name="interview_mode"/>
+                            <field name="duration_minutes" string="Minutes"/>
+                            <field name="interviewer_ids" widget="many2many_avatar_user"/>
+                            <field name="coordinator_id" widget="many2one_avatar_user"/>
+                            <field name="passing_criteria"/>
+                            <field name="min_passing_score" readonly="passing_criteria != 'score'"/>
+                            <field name="is_mandatory" widget="boolean_toggle"/>
+                            <field name="schedule_count" string="Booked"/>
+                            <button name="action_open_scheduler" type="object"
+                                    string="Schedule" icon="fa-calendar-plus-o"/>
+                            <field name="active" column_invisible="True"/>
+                            <field name="job_id" column_invisible="True"/>
+                            <field name="company_id" column_invisible="True"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

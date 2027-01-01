@@ -1,0 +1,218 @@
+<section class="rs">
+<style>
+.rs *{box-sizing:border-box}
+.rs{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ color:#1f2033;line-height:1.62;max-width:1120px;margin:0 auto;padding:0 18px 56px;font-size:16px}
+
+/* hero */
+.rs-hero{background:linear-gradient(135deg,#4c1d95 0%,#5b21b6 45%,#1e3a8a 100%);
+ color:#fff;border-radius:20px;padding:54px 44px;margin:24px 0 14px;position:relative;overflow:hidden}
+.rs-hero h1{margin:0 0 12px;font-size:43px;line-height:1.12;font-weight:800;color:#fff;letter-spacing:-.5px}
+.rs-hero .rs-lede{margin:0;font-size:19.5px;opacity:.94;max-width:810px;color:#fff}
+.rs-badges{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.rs-badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+ border-radius:999px;padding:6px 15px;font-size:13px;font-weight:600;color:#fff}
+
+/* quick facts strip */
+.rs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0 8px}
+.rs-fact{border:1px solid #e7e7f0;border-radius:13px;padding:17px 19px;background:#fbfbfe}
+.rs-fact b{display:block;font-size:21px;font-weight:800;color:#4c1d95;line-height:1.25}
+.rs-fact span{display:block;color:#66667e;font-size:13.5px;margin-top:3px}
+
+/* headings */
+.rs h2{font-size:27px;margin:52px 0 6px;font-weight:800;letter-spacing:-.3px}
+.rs h2+.rs-sub{color:#66667e;margin:0 0 22px;font-size:16.5px;max-width:820px}
+.rs-step{display:flex;align-items:flex-start;gap:14px;margin:40px 0 6px}
+.rs-step .rs-n{flex:0 0 auto;width:30px;height:30px;line-height:30px;text-align:center;
+ background:#4c1d95;color:#fff;border-radius:50%;font-size:14px;font-weight:800;margin-top:3px}
+.rs-step h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.2px}
+.rs-step p{margin:5px 0 0;color:#4a4a63}
+.rs-body{padding-left:44px}
+@media (max-width:640px){.rs-body{padding-left:0}}
+
+/* cards */
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:17px;margin:24px 0}
+.rs-card{border:1px solid #e7e7f0;border-radius:15px;padding:22px;background:#fff}
+.rs-card h4{margin:0 0 7px;font-size:16.5px;font-weight:700}
+.rs-card p{margin:0;color:#55556e;font-size:15px}
+
+/* screenshots */
+.rs-shot{margin:24px 0}
+.rs-shot img{width:100%;border:1px solid #e3e3ee;border-radius:13px;display:block;background:#fff}
+.rs-shot figcaption{color:#66667e;font-size:14px;margin-top:11px;text-align:center}
+
+/* tables */
+.rs-table{width:100%;border-collapse:collapse;margin:22px 0;font-size:15px}
+.rs-table th,.rs-table td{text-align:left;padding:12px 15px;border-bottom:1px solid #ededf5;vertical-align:top}
+.rs-table th{background:#f6f6fb;font-weight:700}
+.rs-table code{background:#f1f1f8;padding:2px 7px;border-radius:5px;font-size:13px}
+.rs-table tr:last-child td{border-bottom:none}
+
+/* callouts */
+.rs-note{border-left:4px solid #4c1d95;background:#f8f7fd;padding:17px 21px;border-radius:0 11px 11px 0;margin:24px 0}
+.rs-note strong{color:#4c1d95}
+.rs-opt{border:1px solid #d8cdf5;background:linear-gradient(180deg,#faf8ff,#fff);
+ border-radius:16px;padding:28px 30px;margin:26px 0}
+.rs-opt .rs-tag{display:inline-block;background:#4c1d95;color:#fff;border-radius:999px;
+ padding:4px 13px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:12px}
+
+.rs ul{padding-left:21px;margin:12px 0}
+.rs li{margin:7px 0;color:#4a4a63}
+.rs-foot{margin-top:50px;padding-top:24px;border-top:1px solid #e7e7f0;color:#66667e;font-size:14px}
+@media (max-width:640px){.rs-hero{padding:34px 26px}.rs-hero h1{font-size:30px}.rs-hero .rs-lede{font-size:17px}}
+</style>
+
+<div class="rs-hero">
+  <h1>Recruitment Suite</h1>
+  <p class="rs-lede">The whole hiring process in <strong>one module</strong> — job descriptions
+  that get signed off, a selection process per position, online assessments, panel interviews,
+  Google Meet, and optional AI resume screening. Built to run on a stock Odoo install.</p>
+  <div class="rs-badges">
+    <span class="rs-badge">Community &amp; Enterprise</span>
+    <span class="rs-badge">LGPL-3 · free</span>
+    <span class="rs-badge">No third-party dependencies</span>
+    <span class="rs-badge">One install — nothing else to find</span>
+  </div>
+</div>
+
+<div class="rs-facts">
+  <div class="rs-fact"><b>7 steps</b><span>screening to offer, switch on what you need</span></div>
+  <div class="rs-fact"><b>0 add-ons</b><span>depends only on modules Odoo ships</span></div>
+  <div class="rs-fact"><b>No login</b><span>candidates sit tests on a tokenised link</span></div>
+  <div class="rs-fact"><b>AI optional</b><span>inert until you save your own API key</span></div>
+</div>
+
+<h2>Everything below works without AI</h2>
+<p class="rs-sub">The suite is a complete recruitment system on its own. AI is a layer you can
+switch on later with your own API key — and until you do, none of its buttons are even on the
+forms. Nothing here depends on it.</p>
+
+<div class="rs-step"><span class="rs-n">1</span><div>
+  <h3>Job descriptions that get signed off</h3>
+  <p>Responsibilities, benefits, salary range, recruitment budget and a named approver.</p>
+</div></div>
+<div class="rs-body">
+<p>The question paper and the interview rounds stay locked until the approver has signed off, and
+approving the description publishes the position to the website — so what candidates see and what
+HR agreed are the same thing. Every change is tracked in the chatter.</p>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-jd.png" alt="A job description moving from draft to waiting approval to approved, with responsibilities, benefits, salary range and the audit trail in the chatter"/><figcaption>Draft → waiting approval → approved, with the full audit trail</figcaption></figure>
+</div>
+
+<div class="rs-step"><span class="rs-n">2</span><div>
+  <h3>A selection process per position</h3>
+  <p>Screening, telephonic, assessment, interview, HR discussion, final approval, offer.</p>
+</div></div>
+<div class="rs-body">
+<p>Every position gets all seven steps and HR switches on the ones it needs — a step that is off
+produces no progress row at all, so candidates never wait on it. The steps are created when
+someone applies, and the walk runs itself: closing one step opens the next and hands out whatever
+that step contains, so a passing telephonic call opens the assessment and issues the attempt
+without anyone pressing a second button.</p>
+<p>Failing a mandatory step refuses the application — reversibly, through an override that asks
+for a reason and records who gave it.</p>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-rounds.png" alt="A job position showing its configured interview rounds alongside the selection process steps"/><figcaption>Interview rounds and the selection steps configured on one position</figcaption></figure>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-pipeline.png" alt="Applications moving through the recruitment pipeline in the kanban view"/><figcaption>Applications moving through the pipeline</figcaption></figure>
+</div>
+
+<div class="rs-step"><span class="rs-n">3</span><div>
+  <h3>Assessments that score themselves</h3>
+  <p>A question bank written once, papers built from it, and candidates who need no Odoo login.</p>
+</div></div>
+<div class="rs-body">
+<p>Objective questions score themselves on submit, negative marking included. Subjective ones go
+to the assigned evaluator, and <strong>each mark is its own record</strong> carrying who gave it
+and when — so re-evaluation appends to the history rather than overwriting it. A mixed paper stays
+<em>In Progress</em> until every written answer is marked, so a partial score is never reported as
+final.</p>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-paper.png" alt="A question paper with its sections, questions, marks and answer key"/><figcaption>A question paper built from the bank — sections, marks and answer key</figcaption></figure>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-bank.png" alt="The reusable question bank listing questions by type and difficulty"/><figcaption>The question bank — written once, reused across papers</figcaption></figure>
+<p>Candidates sit the test through a tokenised link. The token carries the database it was minted
+for, so a router in front of a multi-tenant install can tell which database a candidate's link
+belongs to.</p>
+<div class="rs-note"><strong>No automated proctoring, deliberately.</strong> Integrity is recorded
+by an invigilator against a named incident list, and an attempt needs an explicit verdict before
+its result can be published. Browser-level controls — fullscreen, tab switching, copy and paste —
+are deterministic, so those are kept.</div>
+</div>
+
+<div class="rs-step"><span class="rs-n">4</span><div>
+  <h3>Interviews with real panels</h3>
+  <p>Rounds per position, each with its own type, mode, duration, panel and passing rule.</p>
+</div></div>
+<div class="rs-body">
+<p>Scheduling goes through <code>calendar.event</code>, so interviews land in everyone's calendar
+and invitations work without this suite reinventing any of it. Each interviewer on a panel files
+their own evaluation, scored against criteria that are configuration rather than columns.</p>
+<p><strong>Submitted evaluations lock</strong>, so a panel member cannot revise their view after
+seeing a colleague's — and record rules stop them reading each other's before the round closes.</p>
+</div>
+
+<div class="rs-step"><span class="rs-n">5</span><div>
+  <h3>Google Meet on any calendar event</h3>
+  <p>A Meet link attached without leaving Odoo, with credentials held per company.</p>
+</div></div>
+<div class="rs-body">
+<p>Ticking <em>Google Meet</em> creates a Google Calendar event with a Meet conference attached and
+writes the join link back. Untick it, or delete the event, and the Google side is cleaned up too.
+Only the Calendar scope is requested — creating a meeting does not need access to anyone's files.</p>
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/screenshot-meet.png" alt="A Google Meet join link attached to an Odoo calendar event"/><figcaption>A Meet link on an Odoo calendar event</figcaption></figure>
+</div>
+
+<div class="rs-opt">
+<span class="rs-tag">Optional layer</span>
+<h2 style="margin-top:0">Add AI, if you want it</h2>
+<p class="rs-sub">Bring your own API key. With none saved, the buttons below are not on the forms
+and no scoring hook fires — the suite behaves exactly as it does without this layer.</p>
+
+<figure class="rs-shot"><img src="/etp_recruitment_suite/static/description/ai_resume_screening.svg" alt="Resume screening pipeline: the CV is read, the global prompt and the role's own notes are assembled with the job description, the provider is called, and the score is compared against the pass mark before anything advances or refuses"/><figcaption>How a resume is screened. Advancing and refusing are both off by default.</figcaption></figure>
+
+<table class="rs-table">
+<tr><th style="width:26%">&#160;</th><th>Without an API key <em>(default)</em></th><th>With an API key</th></tr>
+<tr><td><b>Resume screening</b></td><td>A recruiter reads the CV.</td><td>One button scores it 0–100 against the job and your prompts, with the strengths and gaps behind it.</td></tr>
+<tr><td><b>Question papers</b></td><td>Built by hand from the question bank.</td><td>A wizard writes the sections, questions, options and answer key from a job description.</td></tr>
+<tr><td><b>Written answers</b></td><td>Marked by the assigned evaluator.</td><td>Marked by the model — and still re-markable by a person, over the top, at any time.</td></tr>
+<tr><td><b>Everything else</b></td><td colspan="2" style="text-align:center;color:#66667e">identical — AI changes nothing about the steps, the pipeline or the records</td></tr>
+</table>
+
+<div class="rs-grid">
+<div class="rs-card"><h4>The score is the decision</h4><p>The number is compared against the pass mark you set. If the model returns a verdict disagreeing with its own score, the score wins — otherwise a model could silently override the threshold you configured.</p></div>
+<div class="rs-card"><h4>Two prompts, in order</h4><p>A global prompt says <em>how</em> to score and what to return. Each position adds its own screening notes for what to weigh. Global goes first, so one position cannot quietly redefine the scoring contract.</p></div>
+<div class="rs-card"><h4>A model mark is an ordinary mark</h4><p>It is a normal evaluation record carrying who awarded it and when. It appends to the marking history rather than replacing it, and the pass threshold and result workflow behave unchanged.</p></div>
+<div class="rs-card"><h4>Off until you say otherwise</h4><p>Advancing a candidate on a pass and refusing on a fail are both off by default. With them off the screening is simply recorded, and a person decides.</p></div>
+</div>
+
+<table class="rs-table">
+<tr><th>Provider</th><th>Wire format</th></tr>
+<tr><td>Anthropic — Claude</td><td>Messages API</td></tr>
+<tr><td>OpenAI — GPT</td><td>Chat completions</td></tr>
+<tr><td>Google — Gemini</td><td>generateContent</td></tr>
+<tr><td>xAI — Grok</td><td>Chat completions</td></tr>
+<tr><td>Alibaba — Qwen</td><td>Chat completions</td></tr>
+<tr><td>Anything OpenAI-compatible</td><td>Chat completions, against your own base URL</td></tr>
+</table>
+<p style="margin-bottom:0">Three wire formats cover all of them, so adding a vendor is a row in a
+table rather than a new integration. The key is stored as a system parameter readable only by
+administrators, and a <strong>Test Connection</strong> button proves it works before anyone relies
+on it.</p>
+</div>
+
+<h2>What it adds</h2>
+<table class="rs-table">
+<tr><th style="width:30%">Area</th><th>Models</th></tr>
+<tr><td>Selection process</td><td><code>hr.job.selection.stage</code>, <code>hr.applicant.stage.progress</code></td></tr>
+<tr><td>Assessments</td><td><code>etp.assessment</code>, <code>etp.assessment.template</code>, <code>etp.assessment.question.bank</code>, <code>etp.assessment.answer</code></td></tr>
+<tr><td>Interviews</td><td><code>etp.interview.schedule</code>, <code>hr.job.interview.round</code>, <code>etp.interview.evaluation</code>, <code>etp.interview.criterion</code></td></tr>
+<tr><td>AI gateway</td><td><code>etp.llm</code></td></tr>
+</table>
+
+<h2>Requirements</h2>
+<table class="rs-table">
+<tr><th style="width:30%">Depends on</th><td><code>hr_recruitment</code>, <code>mail</code>, <code>calendar</code>, <code>base_setup</code>, <code>website_hr_recruitment</code> — all shipped by Odoo</td></tr>
+<tr><th>Third-party modules</th><td>None. Install this one and you are done.</td></tr>
+<tr><th>External services</th><td>None required. Google Meet and AI are optional and each is a plain HTTPS call using credentials you supply.</td></tr>
+<tr><th>Licence</th><td>LGPL-3 — free to install, use and modify</td></tr>
+</table>
+
+<div class="rs-foot">Community &amp; Enterprise · LGPL-3 · Runs on a stock Odoo install — no other
+third-party modules required, and nothing to configure before it works.</div>
+</section>

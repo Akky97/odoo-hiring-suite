@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_interview_root" name="Interviews"
+              parent="hr_recruitment.menu_hr_recruitment_root" sequence="27"
+              groups="hr_recruitment.group_hr_recruitment_interviewer,hr_recruitment.group_hr_recruitment_user"/>
+
+    <!-- One menu per model. Each opens on the holder's own work and every
+         facet is removable, so an officer clears them to see the whole intake
+         instead of switching menus. -->
+    <menuitem id="menu_interview_all" name="Interviews"
+              parent="menu_interview_root" action="action_interview_schedule" sequence="10"/>
+
+    <menuitem id="menu_interview_evaluation_all" name="Evaluations"
+              parent="menu_interview_root" action="action_interview_evaluation" sequence="20"/>
+
+    <menuitem id="menu_interview_round" name="Interview Rounds"
+              parent="menu_interview_root"
+              action="action_interview_round" sequence="15"
+              groups="hr_recruitment.group_hr_recruitment_user"/>
+
+    <menuitem id="menu_interview_criterion" name="Evaluation Criteria"
+              parent="menu_interview_root"
+              action="action_criterion" sequence="40"
+              groups="hr_recruitment.group_hr_recruitment_manager"/>
+
+</odoo>

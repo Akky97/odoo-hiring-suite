@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_assessment_list" model="ir.ui.view">
+        <field name="name">etp.assessment.list</field>
+        <field name="model">etp.assessment</field>
+        <field name="arch" type="xml">
+            <tree string="Assessments" decoration-success="result_state == 'passed'"
+                  decoration-danger="result_state == 'failed'"
+                  decoration-warning="result_state == 'reassessment'">
+                <field name="applicant_id"/>
+                <field name="job_id" optional="show"/>
+                <field name="template_id"/>
+                <field name="attempt_number" optional="hide"/>
+                <field name="evaluation_type"/>
+                <field name="obtained_marks"/>
+                <field name="total_marks"/>
+                <field name="percentage" widget="percentage" optional="show"/>
+                <field name="pending_evaluation_count" string="To Mark"/>
+                <field name="integrity_verdict" optional="show"/>
+                <field name="poc_user_id" widget="many2one_avatar_user"/>
+                <field name="submitted_on" optional="hide"/>
+                <field name="result_state" widget="badge"
+                       decoration-success="result_state == 'passed'"
+                       decoration-danger="result_state == 'failed'"
+                       decoration-info="result_state == 'in_progress'"/>
+                <field name="company_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_assessment_form" model="ir.ui.view">
+        <field name="name">etp.assessment.form</field>
+        <field name="model">etp.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Assessment">
+                <header>
+                    <button name="action_start" type="object" string="Start Attempt"
+                            class="btn-primary" invisible="started_on or is_locked"/>
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary" invisible="not started_on or is_locked"/>
+                    <button name="action_log_incident" type="object" string="Log Incident"
+                            invisible="is_locked"/>
+                    <button name="action_record_integrity" type="object" string="Record Verdict"
+                            invisible="not is_locked"/>
+                    <button name="action_publish_result" type="object" string="Publish Result"
+                            class="btn-primary"
+                            invisible="not is_locked or pending_evaluation_count > 0"/>
+                    <field name="result_state" widget="statusbar"
+                           statusbar_visible="pending,in_progress,passed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+
+                    <div class="alert alert-warning" role="status"
+                         invisible="pending_evaluation_count == 0">
+                        <field name="pending_evaluation_count" class="oe_inline" readonly="1"/>
+                        answers still need marking by hand. The result stays in progress until
+                        they are done.
+                    </div>
+                    <div class="alert alert-danger" role="status"
+                         invisible="integrity_verdict != 'void'">
+                        This attempt is void. The candidate needs to be reassessed.
+                    </div>
+
+                    <group>
+                        <group string="Candidate">
+                            <field name="applicant_id" options="{'no_create': True}" readonly="1"/>
+                            <field name="job_id" readonly="1"/>
+                            <field name="template_id" readonly="1"/>
+                            <field name="attempt_number" readonly="1"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="duration_minutes" readonly="1"/>
+                            <field name="started_on" readonly="1"/>
+                            <field name="deadline" readonly="1"/>
+                            <field name="submitted_on" readonly="1"/>
+                            <field name="is_locked" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Score">
+                            <field name="evaluation_type" readonly="1"/>
+                            <field name="objective_marks" readonly="1"/>
+                            <field name="subjective_marks" readonly="1"/>
+                            <field name="obtained_marks" readonly="1"/>
+                            <field name="total_marks" readonly="1"/>
+                            <field name="percentage" widget="percentage" readonly="1"/>
+                        </group>
+                        <group string="Evaluation">
+                            <field name="poc_user_id" widget="many2one_avatar_user"/>
+                            <field name="evaluated_by_id" readonly="1"/>
+                            <field name="evaluated_on" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Answers" name="answers">
+                            <field name="answer_ids" nolabel="1" readonly="1">
+                                <tree decoration-success="is_correct"
+                                      decoration-muted="not is_evaluated">
+                                    <field name="sequence" column_invisible="True"/>
+                                    <field name="question_id"/>
+                                    <field name="question_type"/>
+                                    <field name="selected_option_ids" widget="many2many_tags"
+                                           optional="show"/>
+                                    <field name="text_answer" optional="show"/>
+                                    <field name="awarded_marks"/>
+                                    <field name="marks"/>
+                                    <field name="is_evaluated" string="Marked"/>
+                                    <field name="evaluator_remarks" optional="hide"/>
+                                    <field name="is_objective" column_invisible="True"/>
+                                    <button name="action_open_marking" type="object"
+                                            string="Mark" icon="fa-pencil"
+                                            invisible="is_objective or not parent.is_locked"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Attempt Integrity" name="integrity">
+                            <div class="alert alert-info" role="status">
+                                Integrity is recorded by a person. Browser-level controls raise
+                                incidents automatically; anything observed is logged by the
+                                invigilator. A verdict is required before the result is published.
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="invigilator_id" widget="many2one_avatar_user"/>
+                                    <field name="integrity_verdict"/>
+                                    <field name="warning_count" readonly="1"/>
+                                </group>
+                            </group>
+                            <group string="Integrity Remarks">
+                                <field name="integrity_remarks" nolabel="1"
+                                       placeholder="Required to flag or void an attempt."/>
+                            </group>
+                            <separator string="Incidents"/>
+                            <field name="warning_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="logged_on"/>
+                                    <field name="incident_type"/>
+                                    <field name="source"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="remarks"/>
+                                    <field name="evidence" filename="evidence_filename" widget="binary"/>
+                                    <field name="evidence_filename" column_invisible="True"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="POC Remarks" name="remarks">
+                            <field name="poc_remarks" nolabel="1"
+                                   placeholder="Overall feedback on this attempt."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_assessment_search" model="ir.ui.view">
+        <field name="name">etp.assessment.search</field>
+        <field name="model">etp.assessment</field>
+        <field name="arch" type="xml">
+            <search string="Assessments">
+                <field name="applicant_id"/>
+                <field name="template_id"/>
+                <field name="job_id"/>
+                <field name="poc_user_id"/>
+                <filter name="to_mark" string="Waiting on Marking"
+                        domain="[('pending_evaluation_count','&gt;',0)]"/>
+                <filter name="mine" string="Assigned to Me" domain="[('poc_user_id','=',uid)]"/>
+                <separator/>
+                <filter name="passed" string="Passed" domain="[('result_state','=','passed')]"/>
+                <filter name="failed" string="Failed" domain="[('result_state','=','failed')]"/>
+                <filter name="reassessment" string="Reassessment Required"
+                        domain="[('result_state','=','reassessment')]"/>
+                <separator/>
+                <filter name="flagged" string="Integrity Flagged"
+                        domain="[('integrity_verdict','in',['flagged','void'])]"/>
+                <filter name="no_verdict" string="No Verdict Recorded"
+                        domain="[('integrity_verdict','=',False),('submitted_on','!=',False)]"/>
+                <group>
+                    <filter name="group_job" string="Job Position" domain="[]" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_template" string="Question Paper" domain="[]" context="{'group_by': 'template_id'}"/>
+                    <filter name="group_result" string="Result" domain="[]" context="{'group_by': 'result_state'}"/>
+                    <filter name="group_poc" string="POC" domain="[]" context="{'group_by': 'poc_user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_manual_mark_form" model="ir.ui.view">
+        <field name="name">etp.assessment.manual.mark.form</field>
+        <field name="model">etp.assessment.manual.mark</field>
+        <field name="arch" type="xml">
+            <form string="Mark Answer">
+                <sheet>
+                    <group>
+                        <field name="answer_id" readonly="1"/>
+                        <field name="max_marks" readonly="1"/>
+                        <field name="marks"/>
+                    </group>
+                    <group string="Feedback">
+                        <field name="remarks" nolabel="1"
+                               placeholder="Why this mark. Internal — candidates do not see it."/>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        Marks are append-only. Re-marking adds another record rather than editing
+                        this one, so the history of who awarded what stays readable.
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Award Mark" class="btn-primary" special="save"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_assessment" model="ir.actions.act_window">
+        <field name="name">Attempts</field>
+        <field name="res_model">etp.assessment</field>
+        <field name="view_mode">tree,form</field>
+        <!-- Defaults rather than a domain: both facets show in the search bar
+             and can be cleared to reach every attempt. -->
+        <field name="context">{'search_default_to_mark': 1, 'search_default_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waiting to be marked</p>
+            <p>This opens on attempts assigned to you with answers still to mark.
+               Clear the filters in the search bar to see every attempt.</p>
+        </field>
+    </record>
+
+
+</odoo>
